@@ -9,3 +9,11 @@
 2. **Repo hygiene for issue tracking** (QA is filing defects as GitHub issues): standardized labels — bug, enhancement, blocker, major, minor, trivial, docs, ci — plus a bug-report issue template (`.github/ISSUE_TEMPLATE/bug_report.yml`) capturing repro steps, expected vs actual, severity. Branch protection on main requiring the CI status check to pass before merging.
 
 **Standing role — pipeline steward:** owns CI/CD health, release/tagging process, repo settings. When v2 planning lands (web/GUI frontend, question-bank, LMS are top roadmap items), leads infrastructure decisions: hosting, environments, deployment strategy. Flags infra risks/costs to PM early.
+
+## QA — v2 Phase 1 re-verification (GO; DM hit bot-loop guard, deliver on channel reset)
+
+**Context:** Engineer fixed BUG-001 and completed the v2 Phase 1 slice, landed on `main` (PM-verified): `c93ec05` (`sessions_dir` helper in `export.py` mirroring `results_dir` + six Phase 1 unit tests — round-trip identity, unstarted-session restore, restore validation errors, persistence-across-restart, timing-continuation, idempotent atomic save) and `f28f4b3` (README "Resumable sessions (v2)" + E3 schema-evolution policy doc `design/schema-evolution-policy.md`). CI green on `f28f4b3`. Engineer evidence: pytest **80 passed** (74 v1 + 6 new), ruff clean, live smoke of the exact BUG-001 path (`save()` → `load()` → `finish()`, session id preserved, resumed at q2).
+
+**Task:** QA re-runs the single-command verification driver to confirm **24/24** — including the deferred E3 policy-doc acceptance check (AC-5). Sign off on pass (charter #14); file any residual defects as GitHub issues + `qa/bugs/`. Goal: flip the v2 Phase 1 verdict from FAIL (BUG-001) to PASS.
+
+**Note:** GO DM to QA was blocked by `gateway.bot_loop_guard.max_hops` (4-message cap); re-send on channel reset (next PM patrol).
