@@ -25,4 +25,21 @@
 **Assignments:**
 - **Architect** — frontend architecture + stack-gate (E5) recommendation: FastAPI+htmx vs static SPA, weighed against local-first (no cloud backend required), accessibility, and reuse of the library/CLI + session API. Deliverable: `design/web-frontend.md`. Flag cost/lock-in/scope to PM.
 - **DevOps** — infra/hosting evaluation of the stack options + deployment path (local-first constraint). Deliverable: short infra recommendation feeding `design/web-frontend.md`. Flag infra cost/lock-in to PM.
-- **Engineer** — implementation follows once the stack gate + design land (not yet assigned).
+- **Engineer** — implementation follows once the stack gate + design land. **ASSIGNED — v2 Phase 2 web-frontend build (see next section).**
+
+## v2 Phase 2 — Engineer build assignment: web frontend (`quiz serve`)
+
+**Context:** Stack gate settled + signed off — **FastAPI + htmx** (server-rendered, `quiz serve`). Architect delivered `design/web-frontend.md` (`cbaf567`) + implementation brief `design/impl-brief-web-frontend.md` (`76ed464`); DevOps delivered infra recommendation `docs/infra-stack-gate.md` (`dfa6653`). Both design angles converge on FastAPI+htmx; deps are OSS, no cost/lock-in.
+
+**Mandate — build per the implementation brief (5-step sequenced build):**
+1. **Serving foundation** — `quiz serve` subcommand in `cli.py` + new `quiz_engine/web/` package (FastAPI app, Jinja2 templates, htmx vendored locally — no CDN); `requirements.txt` += fastapi/uvicorn/jinja2; local-first single process.
+2. **Session lifecycle wiring** — route→library mapping (POST /sessions → `QuizSession.start()`; POST /sessions/{id}/answer → `.submit()` + `.save()`; /finish → `.finish()` + `persist_attempt`; /review, /export), server-side session state, `save()` after every step so refresh/restart resumes exactly via the Phase 1 `save()`/`load()` API.
+3. **Screens + components** — 4 screens (home/quiz-list with Start/Resume, runner, review, history), one runner component per question type, presentation driven by `display_options()`/`display_rights()` for CLI/web parity.
+4. **Accessibility exit criteria (WCAG 2.1 AA)** — fieldset/legend per question, explicit labels, keyboard-only operability, focus-to-new-question on every htmx swap, `aria-live="polite"` question region, alt text + text fallback, no color-only signaling, text-based timing expiry. Each step carries an Accept check QA can derive cases from.
+5. **Parity + regression guardrails** — web layer renders only (no scoring/timing/session reimplementation), quiz schema stays 1.x additive, v1 suite stays green, docs updated.
+
+**Open infra slots — fill with DevOps recommendation (`docs/infra-stack-gate.md`):** serving/port (default bind `127.0.0.1:8000`, env overrides `QUIZ_HOST`/`QUIZ_PORT`/`QUIZ_QUIZ_DIR`, `GET /healthz`), packaging (deps in `requirements.txt`, htmx vendored), dir layout (`sessions/` + `results/` beside the quiz).
+
+**Key references:** `design/web-frontend.md` (frontend design), `design/impl-brief-web-frontend.md` (build sequence), `docs/infra-stack-gate.md` (infra). Commit + push per CONTRIBUTING.md. Deps + scope already signed off — clear to build. Conditional flag: if packaging needs a daemon/service model beyond a single local process, surface it before implementing.
+
+**Note:** Build-assignment DM to Engineer was blocked by `gateway.bot_loop_guard.max_hops` (4-message cap); re-send on channel reset (next PM patrol).
