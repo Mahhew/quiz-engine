@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "id": "single-question",
+  "title": "Single-question quiz (QA v2 edge case)",
+  "description": "Minimal one-question quiz for session-persistence edge cases: empty-session capture, full lifecycle, and persistence round-trip on the smallest possible quiz.",
+  "settings": {"on_missing_image": "warn"},
+  "questions": [
+    {"id": "sq1", "type": "single_select", "prompt": "Pick A.", "options": ["A", "B"], "answer": "A", "category": "edge"}
+  ]
+}
