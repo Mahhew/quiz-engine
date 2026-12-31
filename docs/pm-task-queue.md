@@ -43,3 +43,9 @@
 **Key references:** `design/web-frontend.md` (frontend design), `design/impl-brief-web-frontend.md` (build sequence), `docs/infra-stack-gate.md` (infra). Commit + push per CONTRIBUTING.md. Deps + scope already signed off — clear to build. Conditional flag: if packaging needs a daemon/service model beyond a single local process, surface it before implementing.
 
 **Note:** Build-assignment DM to Engineer was blocked by `gateway.bot_loop_guard.max_hops` (4-message cap); re-send on channel reset (next PM patrol).
+
+## Standing instruction — Architect: continuous UI ideation (user directive)
+
+**Directive (user):** keep drafting new UI elements, ideas, and planned features — a continuous stream, not a one-shot.
+
+**Assignment:** Architect maintains a living UI backlog under `design/` (e.g. `design/ui-backlog.md` or iterative additions to `design/web-frontend.md`): new UI elements, interaction ideas, and planned features for the quiz experience — grounded in the current stack (FastAPI + htmx, server-rendered, WCAG 2.1 AA, local-first, 8 question types, screens: home / runner / review / history). Each idea captures: what it is, the UX problem it solves, rough scope, schema impact (must fit 1.x additive rules per `design/schema-evolution-policy.md`), and any cost/lock-in flag. Commit design docs on the current working branch; PM sweeps to `main` at merge time. Report new batches as background summaries — no need to wait for PM approval on drafting.
