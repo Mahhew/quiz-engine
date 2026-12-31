@@ -91,6 +91,17 @@ def results_dir(quiz: Quiz) -> Path:
     return base / "results"
 
 
+def sessions_dir(quiz: Quiz) -> Path:
+    """The sessions/ directory beside the quiz file (v2 plan E4).
+
+    Holds one JSON state file per in-progress session (written by
+    QuizSession.save()); completed attempts roll into results/ as before.
+    Mirrors results_dir's directory resolution.
+    """
+    base = quiz.source_path.parent if quiz.source_path else Path.cwd()
+    return base / "sessions"
+
+
 def persist_attempt(report: Report, quiz: Quiz) -> Path:
     """Append-only: write the report record under results/ beside the quiz.
 
