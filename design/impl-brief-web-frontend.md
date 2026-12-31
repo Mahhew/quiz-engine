@@ -69,14 +69,17 @@
 - **No quiz-schema changes** — session state is runtime data; quiz format remains 1.x.
 - **Accept:** v1 test suite green; new tests for routes + session wiring; README/docs updated to reflect the shipped surface (charter documentation rule).
 
-## Open slots — DevOps infra input (fold in as it lands)
+## Infra decisions — CONFIRMED (DevOps, `docs/infra-stack-gate.md`)
 
-Workspace checked: no DevOps infra artifacts yet. These slots are deliberately open; their input is infra mechanics only and does **not** change the library/session design:
-1. **Serving model + port/config surface** — default assumption: `--host`/`--port` flags, localhost:8000. Adjust if DevOps proposes env/config-file conventions.
-2. **Packaging** — single-artifact run mechanics for `quiz serve` (one process, no cloud).
-3. **Dir layout** — confirm `sessions/` + `results/` beside the quiz file on disk.
+DevOps' infra recommendation is committed and agrees with this design; the three previously-open slots are now resolved. Infra mechanics only — library/session design is unchanged.
 
-If DevOps input conflicts with the local-first constraint (single process, no cloud dependency), escalate to PM before building against it.
+- **Serving model + config:** single uvicorn process via `quiz serve`; default bind `127.0.0.1:8000` (localhost-only). Config precedence: **CLI flags > env vars > defaults** — env overrides `QUIZ_HOST` / `QUIZ_PORT` / `QUIZ_QUIZ_DIR` (default scan dir `examples/`). The Step 1 `--host`/`--port` flags sit at the top of this precedence.
+- **Health:** add a trivial `GET /healthz` smoke endpoint (200, no auth) — used by CI; additive to the Step 2 route table.
+- **Packaging:** one pip artifact — existing `pyproject.toml` + web deps in `requirements.txt` (`fastapi`, `uvicorn[standard]`, `jinja2`); htmx **vendored** as a static file (no CDN, offline-safe). Deps validated installable/importable on Python 3.14 (the CI target).
+- **Dir layout:** confirmed — `sessions/` + `results/` beside the quiz file (Phase 1 layout); no new storage infra (backup = copy the dir).
+- **CI:** one app-boot smoke test (FastAPI `TestClient`: `GET /`, `/healthz`, start a session) added to the existing pytest run; no workflow restructure.
+
+No conflict with the local-first constraint (single process, no cloud). Future hosting, if ever wanted, arrives as a costed proposal — not committed at this gate.
 
 ## Flags for PM
 
