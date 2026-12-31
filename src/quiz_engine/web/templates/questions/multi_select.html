@@ -1,0 +1,14 @@
+{# multi_select: checkboxes + scoring-mode note (partial credit formula). #}
+{% if question.scoring_mode == "partial" %}
+<p class="scoring-note">Select all that apply — partial credit: score = (correct hits − wrong picks) ÷ number of correct answers.</p>
+{% else %}
+<p class="scoring-note">Select all that apply — all-or-nothing scoring (exact set match).</p>
+{% endif %}
+<ul class="options">
+  {% for option in presentation.options %}
+  <li>
+    <input type="checkbox" id="opt-{{ question.id }}-{{ loop.index }}" name="answer" value="{{ option }}">
+    <label for="opt-{{ question.id }}-{{ loop.index }}">{{ option }}</label>
+  </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,49 @@
+{# Shared review body: score + verdict (icon AND word, never color-only),
+   per-category / per-section breakdowns, and per-question given-vs-
+   expected with explanation + hint. Consumes the report record dict. #}
+<p class="meta">
+  Score: <strong>{{ record.total.earned }} / {{ record.total.possible }} ({{ record.total.percent }}%)</strong>
+  {% if record.total.passed is not none %}{% if record.total.passed %} — <span class="verdict-correct">✓ Pass</span>{% else %} — <span class="verdict-incorrect">✗ Fail</span>{% endif %}{% endif %}
+</p>
+{% if record.by_category %}
+<h2>By category</h2>
+<table>
+  <caption>Score breakdown per category</caption>
+  <thead><tr><th>Category</th><th>Earned</th><th>Possible</th><th>Percent</th></tr></thead>
+  <tbody>
+    {% for name, bucket in record.by_category.items() %}
+    <tr><td>{{ name }}</td><td>{{ bucket.earned }}</td><td>{{ bucket.possible }}</td><td>{{ bucket.percent }}%</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if record.by_section %}
+<h2>By section</h2>
+<table>
+  <caption>Score breakdown per section</caption>
+  <thead><tr><th>Section</th><th>Earned</th><th>Possible</th><th>Percent</th></tr></thead>
+  <tbody>
+    {% for name, bucket in record.by_section.items() %}
+    <tr><td>{{ name }}</td><td>{{ bucket.earned }}</td><td>{{ bucket.possible }}</td><td>{{ bucket.percent }}%</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<h2>Per question</h2>
+{% for row in record.questions %}
+{% set q = question_map.get(row.id) %}
+<div class="review-question">
+  <p>
+    {% if row.correct %}<span class="verdict-correct">✓ Correct</span>{% else %}<span class="verdict-incorrect">✗ Incorrect</span>{% endif %}
+    — <strong>[{{ row.id }}]</strong> ({{ row.type }} · {{ row.earned }}/{{ row.possible }} pts)
+  </p>
+  {% if q %}<p>{{ q.prompt }}</p>{% endif %}
+  <dl>
+    <dt>Your answer:</dt> <dd>{{ row.given if row.given is not none else "(unanswered)" }}</dd>
+    <dt>Expected:</dt> <dd>{{ row.expected }}</dd>
+    {% if row.feedback %}<dt>Feedback:</dt> <dd>{{ row.feedback }}</dd>{% endif %}
+    {% if q and q.explanation %}<dt>Why:</dt> <dd>{{ q.explanation }}</dd>{% endif %}
+    {% if q and q.hint %}<dt>Hint:</dt> <dd>{{ q.hint }}</dd>{% endif %}
+  </dl>
+</div>
+{% endfor %}

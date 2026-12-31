@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} — Quiz Engine{% endblock %}
+{% block content %}
+<h1>{{ quiz.title }}</h1>
+{% include "partials/question_region.html" %}
+{% endblock %}

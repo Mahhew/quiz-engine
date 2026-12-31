@@ -1,0 +1,13 @@
+{# ordering: list with move up/down buttons (keyboard-accessible, never
+   drag-only); hidden position inputs make submission order = DOM order. #}
+<p class="scoring-note">Place these items in order using the move buttons — the list order you leave behind is your answer.</p>
+<ul class="ordering-list">
+  {% for item in presentation.options %}
+  <li>
+    <input type="hidden" name="order" value="{{ item }}">
+    <span class="order-item">{{ item }}</span>
+    <button type="button" class="move" data-move="up" aria-label="Move {{ item }} up">↑ Up</button>
+    <button type="button" class="move" data-move="down" aria-label="Move {{ item }} down">↓ Down</button>
+  </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,15 @@
+{# matching: per-pair <select> of right-side choices (keyboard-friendly,
+   no drag required); rights come from session.display_rights(). #}
+<p class="scoring-note">Match each left item to one right item — scored per pair (distractors included as choices).</p>
+<ul class="pairs">
+  {% for left, right in question.pairs %}
+  <li>
+    <label for="match-{{ question.id }}-{{ loop.index }}">{{ left }}</label>
+    <select id="match-{{ question.id }}-{{ loop.index }}" name="{{ left }}">
+      {% for option in presentation.rights %}
+      <option value="{{ option }}">{{ option }}</option>
+      {% endfor %}
+    </select>
+  </li>
+  {% endfor %}
+</ul>

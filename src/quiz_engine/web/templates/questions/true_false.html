@@ -1,0 +1,11 @@
+{# true_false: two radios (grader accepts true/false strings). #}
+<ul class="options">
+  <li>
+    <input type="radio" id="tf-{{ question.id }}-true" name="answer" value="true" required>
+    <label for="tf-{{ question.id }}-true">True</label>
+  </li>
+  <li>
+    <input type="radio" id="tf-{{ question.id }}-false" name="answer" value="false">
+    <label for="tf-{{ question.id }}-false">False</label>
+  </li>
+</ul>

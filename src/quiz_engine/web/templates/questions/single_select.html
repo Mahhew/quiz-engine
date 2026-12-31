@@ -1,0 +1,9 @@
+{# single_select: radio group; options in session presentation order. #}
+<ul class="options">
+  {% for option in presentation.options %}
+  <li>
+    <input type="radio" id="opt-{{ question.id }}-{{ loop.index }}" name="answer" value="{{ option }}" required>
+    <label for="opt-{{ question.id }}-{{ loop.index }}">{{ option }}</label>
+  </li>
+  {% endfor %}
+</ul>

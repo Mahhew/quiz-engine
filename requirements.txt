@@ -1,2 +1,9 @@
-# Runtime dependencies (blueprint §8: only required third-party dep is jsonschema).
+# Runtime dependencies. Core: jsonschema (blueprint §8). Web frontend
+# (v2 Phase 2, PM-approved): fastapi + uvicorn + jinja2 + python-multipart
+# (FastAPI form parsing) — htmx is vendored in src/quiz_engine/web/static/
+# (no CDN runtime dependency, offline-safe).
 jsonschema>=4.0
+fastapi>=0.115
+uvicorn[standard]>=0.30
+jinja2>=3.1
+python-multipart>=0.0.9
