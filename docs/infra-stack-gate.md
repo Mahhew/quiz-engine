@@ -35,6 +35,10 @@ infra/deployment rationale and the operational commitments that come with it.
   | port | `8000` | `QUIZ_PORT` |
   | quiz scan dir | project `examples/` | `QUIZ_QUIZ_DIR` |
 
+- **Config precedence** (agreed with Architect, 2026-12-31): CLI flags
+  (`--host`/`--port`/`--quiz-dir`) > env vars > defaults. Flags layer on top of
+  the env overrides rather than replacing them.
+
 - **Health**: `GET /healthz` for smoke checks (CI now; future monitoring).
 - **Storage**: no new infra — quizzes as `*.json` on disk, sessions under
   `sessions/`, results under `results/` (Phase 1 layout). Backup = copy the dir.
