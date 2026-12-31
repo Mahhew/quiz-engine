@@ -38,7 +38,7 @@
 4. **Accessibility exit criteria (WCAG 2.1 AA)** — fieldset/legend per question, explicit labels, keyboard-only operability, focus-to-new-question on every htmx swap, `aria-live="polite"` question region, alt text + text fallback, no color-only signaling, text-based timing expiry. Each step carries an Accept check QA can derive cases from.
 5. **Parity + regression guardrails** — web layer renders only (no scoring/timing/session reimplementation), quiz schema stays 1.x additive, v1 suite stays green, docs updated.
 
-**Open infra slots — fill with DevOps recommendation (`docs/infra-stack-gate.md`):** serving/port (default bind `127.0.0.1:8000`, env overrides `QUIZ_HOST`/`QUIZ_PORT`/`QUIZ_QUIZ_DIR`, `GET /healthz`), packaging (deps in `requirements.txt`, htmx vendored), dir layout (`sessions/` + `results/` beside the quiz).
+**Infra CONFIRMED (`docs/infra-stack-gate.md`; config precedence CLI flags > env vars > defaults):** serving/port (default bind `127.0.0.1:8000`, env overrides `QUIZ_HOST`/`QUIZ_PORT`/`QUIZ_QUIZ_DIR`, `GET /healthz`), packaging (deps in `requirements.txt`, htmx vendored), dir layout (`sessions/` + `results/` beside the quiz). Engineer builds to this agreed spec (infra slots marked CONFIRMED in the brief).
 
 **Key references:** `design/web-frontend.md` (frontend design), `design/impl-brief-web-frontend.md` (build sequence), `docs/infra-stack-gate.md` (infra). Commit + push per CONTRIBUTING.md. Deps + scope already signed off — clear to build. Conditional flag: if packaging needs a daemon/service model beyond a single local process, surface it before implementing.
 
