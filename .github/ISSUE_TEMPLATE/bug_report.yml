@@ -1,0 +1,63 @@
+name: Bug report
+description: File a bug report for Quiz Engine
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report. Please fill out the
+        sections below so the team can reproduce and fix the issue quickly.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: Tell us what you see.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps to reproduce the behavior.
+      placeholder: |
+        1. Run `quiz run examples/sample_quiz.json`
+        2. ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Expected vs actual
+      description: What did you expect to happen, and what actually happened?
+      placeholder: |
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: Per the team's QA severity scale.
+      options:
+        - blocker
+        - major
+        - minor
+        - trivial
+      default: 1
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and the quiz file / command involved, if relevant.
+      placeholder: "e.g. Ubuntu 24.04, Python 3.14.9, examples/sample_quiz.json"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence / logs
+      description: Paste any relevant logs, test output, or stack traces.
