@@ -1,0 +1,5 @@
+# Dev/test dependencies for the quiz-engine pipeline (pinned; verified on Python 3.14).
+# Runtime dependencies go in requirements.txt as the project grows —
+# then add "-r requirements.txt" to the CI install step.
+pytest==9.2.0
+ruff==0.17.8
