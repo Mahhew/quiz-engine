@@ -26,3 +26,5 @@ htmlcov/
 
 # Runtime artifacts (attempt records under results/ beside each quiz)
 results/
+# Saved session state (v2 persistence, sessions/ beside each quiz)
+sessions/
