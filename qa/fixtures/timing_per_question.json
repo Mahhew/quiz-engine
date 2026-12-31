@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "id": "timing-per-question",
+  "title": "Timing: per-question countdown (QA)",
+  "settings": {"timing": {"mode": "per_question", "seconds": 30}},
+  "questions": [
+    {"id": "tq1", "type": "single_select", "prompt": "Q1 of 3: pick A.", "options": ["A", "B"], "answer": "A"},
+    {"id": "tq2", "type": "numeric", "prompt": "Q2 of 3: answer 5.", "answer": 5},
+    {"id": "tq3", "type": "true_false", "prompt": "Q3 of 3: true/false.", "answer": true}
+  ]
+}

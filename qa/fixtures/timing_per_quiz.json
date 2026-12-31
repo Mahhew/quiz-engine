@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "id": "timing-per-quiz",
+  "title": "Timing: whole-quiz countdown (QA)",
+  "settings": {"timing": {"mode": "per_quiz", "seconds": 4}},
+  "questions": [
+    {"id": "pq1", "type": "single_select", "prompt": "Q1: pick A.", "options": ["A", "B"], "answer": "A"},
+    {"id": "pq2", "type": "true_false", "prompt": "Q2: true/false.", "answer": true},
+    {"id": "pq3", "type": "single_select", "prompt": "Q3: pick B.", "options": ["A", "B"], "answer": "B"},
+    {"id": "pq4", "type": "true_false", "prompt": "Q4: true/false.", "answer": false},
+    {"id": "pq5", "type": "single_select", "prompt": "Q5: pick C.", "options": ["A", "B", "C"], "answer": "C"},
+    {"id": "pq6", "type": "true_false", "prompt": "Q6: true/false.", "answer": true}
+  ]
+}

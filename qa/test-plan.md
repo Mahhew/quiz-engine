@@ -162,12 +162,14 @@ After each verified delivery, the executed suite becomes the regression baseline
 4. Hand-computation checks per `qa/fixtures/README.md`.
 5. Record everything in `qa/results/`; bug reports to `qa/bugs/` with severity per charter #13.
 
-## 9. Remaining open items (non-blocking; flagged to PM/Architect)
+## 9. Open items — status after verification (2026-12-31)
 
-1. **Rounding precision** — report example shows percent 81.3 (1 decimal) but no explicit rule; verify display/export consistency and ask Architect to pin the rule (minor).
-2. **CSV "given" representation** for complex answers (multi_select list, matching pairs, ordering) unspecified — propose deterministic string form; verify parseability (minor).
-3. **Unsupported image extensions** (e.g. .bmp) — v1 validator checks existence only per §5; propose accept-with-existence-check (trivial).
-4. **Kendall tau formula** — §3 says "normalized Kendall tau" without the formula; verify implementation against standard τ = 1 − 2D/(n(n−1)) during execution (minor).
+All four draft open items resolved during verification; none block sign-off:
+
+1. **Rounding precision** — resolved: implementation rounds percent to 1 decimal and earned to 4 decimals (scoring.py), applied consistently in display and export. Suggest Architect pins this in the blueprint.
+2. **CSV "given" representation** — resolved: complex answers (lists/dicts) render as JSON strings (export.py `_csv_value`); plain strings pass through; deterministic and parseable.
+3. **Unsupported image extensions** — resolved: v1 validator checks existence only (blueprint §5); any extension accepted when the file exists.
+4. **Kendall tau formula** — resolved: implementation uses τ = (C−D)/(n(n−1)/2) with normalized = (1+τ)/2 — the standard normalization; verified via qt_boundaries qb7 (1 inversion among 4 items ⇒ τ = 2/3 ⇒ normalized 5/6 ⇒ earned 0.8333).
 
 ## 10. Sign-off criteria
 

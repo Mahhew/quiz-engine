@@ -67,6 +67,17 @@ Assets: `valid.png`, `valid.gif`, `valid.svg`, `valid.webp` (real minimal files)
 
 Also verifies: src resolves relative to the quiz file's directory, not CWD (run validate from a foreign directory); corrupt-but-present file passes existence check without crash.
 
+## Additional fixtures (added during verification prep)
+
+| File | Purpose | Expected |
+|------|---------|----------|
+| `minimal_valid.json` | Required-fields-only quiz | Validates; defaults applied (points 1, weight 1); by_category `Uncategorized`, by_section `Unsectioned` |
+| `timing_per_question.json` | per_question countdown, 30s, 3 questions | Validates; CLI run completes; library clock-injection: expiry ⇒ auto-0 "time expired" |
+| `timing_per_quiz.json` | per_quiz countdown, 4s, 6 questions | Validates; slow-feed CLI run ⇒ expiry auto-submits remaining as unanswered (0 pts) |
+| `qt_boundaries.json` + `qt_boundaries_responses.json` | One §3 boundary case per rule (9 questions, possible 17) | Responses ⇒ earned 9.8333/17 (57.8%): qb1 1/3, qb2 0/1, qb3 2/2, qb4 1/1, qb5 2/3, qb6 2/4, qb7 0.8333/1, qb8 1/1, qb9 0/1 |
+
+qt_boundaries hand math: qb1 partial (1 hit, 0 wrong, |answer| 3) ⇒ 3×1/3 = 1.0; qb2 all_or_nothing half-right ⇒ 0; qb3 fitb " SUN. "/"STAR" normalized ⇒ 2×1.0 = 2.0; qb4 contains ⇒ 1.0; qb5 2-of-3 pairs (Ag is a distractor pick) ⇒ 3×2/3 = 2.0; qb6 position 2-of-4 ⇒ 4×0.5 = 2.0; qb7 kendall_tau 1 inversion of 4 items ⇒ τ = (C−D)/(n(n−1)/2) = 4/6 = 2/3, normalized (1+τ)/2 = 5/6 ⇒ 0.8333; qb8 100.5 exactly at tolerance 0.5 ⇒ inclusive ⇒ 1.0; qb9 221 vs 200±10% (±20) ⇒ 0.
+
 ## Additional negative cases (add during execution if needed)
 
 Invalid `difficulty` enum value; `points: 0` or negative; negative `weight`; question id violating `^[A-Za-z0-9][A-Za-z0-9_-]*$`; `timing.seconds ≤ 0`; `pass_threshold < 0`; matching `distractors` duplicating a pair's right label.

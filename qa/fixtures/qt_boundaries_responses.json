@@ -1,0 +1,11 @@
+{
+  "qb1": ["alpha"],
+  "qb2": ["x"],
+  "qb3": [" SUN. ", "STAR"],
+  "qb4": "Light photosynthesis process",
+  "qb5": {"Sodium": "Na", "Iron": "Fe", "Gold": "Ag"},
+  "qb6": ["cell", "organ", "tissue", "organ system"],
+  "qb7": ["mercury", "earth", "venus", "mars"],
+  "qb8": 100.5,
+  "qb9": 221
+}

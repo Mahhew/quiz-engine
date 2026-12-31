@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "id": "qt-boundaries",
+  "title": "Question-type boundary cases (QA)",
+  "description": "One boundary case per blueprint §3 scoring rule: partial credit, all-or-nothing, fitb normalization, short-answer contains, matching distractors, ordering position/kendall_tau, numeric tolerance boundaries.",
+  "settings": {"on_missing_image": "warn"},
+  "questions": [
+    {"id": "qb1", "type": "multi_select", "prompt": "Partial credit: pick any subset.", "options": ["alpha", "beta", "gamma", "delta"], "answer": ["alpha", "beta", "gamma"], "scoring": {"mode": "partial"}, "points": 3, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb2", "type": "multi_select", "prompt": "All-or-nothing multi-select.", "options": ["x", "y", "z"], "answer": ["x", "y"], "points": 1, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb3", "type": "fill_in_the_blank", "prompt": "The {{blank}} orbits the {{blank}}.", "answer": [["sun"], ["Star", "star"]], "points": 2, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb4", "type": "short_answer", "prompt": "Process that converts light to chemical energy.", "answer": "photosynthesis", "match": {"mode": "contains", "case_sensitive": false}, "points": 1, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb5", "type": "matching", "prompt": "Match elements to symbols.", "pairs": [{"left": "Sodium", "right": "Na"}, {"left": "Iron", "right": "Fe"}, {"left": "Gold", "right": "Au"}], "distractors": ["Ag", "Gd"], "points": 3, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb6", "type": "ordering", "prompt": "Order biological structures smallest to largest.", "items": ["cell", "tissue", "organ", "organ system"], "scoring": {"mode": "position"}, "points": 4, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb7", "type": "ordering", "prompt": "Order planets by distance (kendall_tau scoring).", "items": ["mercury", "venus", "earth", "mars"], "scoring": {"mode": "kendall_tau"}, "points": 1, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb8", "type": "numeric", "prompt": "Boiling point of water; accept ±0.5.", "answer": 100, "tolerance": {"type": "absolute", "value": 0.5}, "points": 1, "weight": 1, "category": "qt", "section": "boundaries"},
+    {"id": "qb9", "type": "numeric", "prompt": "Answer 200; accept relative ±10%.", "answer": 200, "tolerance": {"type": "relative", "value": 0.1}, "points": 1, "weight": 1, "category": "qt", "section": "boundaries"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "id": "minimal-valid",
+  "title": "Minimal valid quiz (QA)",
+  "questions": [
+    {"id": "m1", "type": "single_select", "prompt": "Defaults: points 1, weight 1, no category/section.", "options": ["A", "B"], "answer": "A"},
+    {"id": "m2", "type": "true_false", "prompt": "Boolean answer.", "answer": true}
+  ]
+}
