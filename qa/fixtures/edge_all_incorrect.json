@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "id": "edge-all-incorrect",
+  "title": "Edge: zero-score scenario",
+  "description": "Zero-score fixture: all responses wrong; tests 0% total and failed pass verdict.",
+  "settings": {
+    "pass_threshold": 0.7,
+    "on_missing_image": "warn"
+  },
+  "questions": [
+    {
+      "id": "ai1",
+      "type": "true_false",
+      "prompt": "Fixture claim (answer: true).",
+      "answer": true,
+      "category": "fixture"
+    },
+    {
+      "id": "ai2",
+      "type": "single_select",
+      "prompt": "Correct option is C.",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "category": "fixture"
+    },
+    {
+      "id": "ai3",
+      "type": "fill_in_the_blank",
+      "prompt": "Blanks: {{blank}} and {{blank}}.",
+      "answer": [
+        "X",
+        "Y"
+      ],
+      "points": 2,
+      "category": "fixture"
+    },
+    {
+      "id": "ai4",
+      "type": "numeric",
+      "prompt": "Answer 7 exactly.",
+      "answer": 7,
+      "category": "fixture"
+    }
+  ]
+}

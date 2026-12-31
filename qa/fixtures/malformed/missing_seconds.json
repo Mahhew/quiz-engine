@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "id": "missing-seconds",
+  "title": "Malformed: timing mode without seconds",
+  "settings": {
+    "timing": {
+      "mode": "per_question"
+    }
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_select",
+      "prompt": "timing.mode=per_question but no seconds.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": "A"
+    }
+  ]
+}

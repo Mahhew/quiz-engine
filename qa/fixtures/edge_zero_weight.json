@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "id": "edge-zero-weight",
+  "title": "Edge: zero weight + mixed weights",
+  "description": "Scoring fixture: zero-weight question contributes 0 to possible but must still appear in the report.",
+  "settings": {
+    "on_missing_image": "warn"
+  },
+  "questions": [
+    {
+      "id": "qw1",
+      "type": "single_select",
+      "prompt": "Zero-weight question (weight 0).",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "A",
+      "points": 1,
+      "weight": 0,
+      "category": "core"
+    },
+    {
+      "id": "qw2",
+      "type": "single_select",
+      "prompt": "Standard: points 2, weight 1.",
+      "options": [
+        "X",
+        "Y"
+      ],
+      "answer": "X",
+      "points": 2,
+      "weight": 1,
+      "category": "core"
+    },
+    {
+      "id": "qw3",
+      "type": "multi_select",
+      "prompt": "Weight 2, partial credit mode.",
+      "options": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ],
+      "answer": [
+        "m1",
+        "m2"
+      ],
+      "scoring": {
+        "mode": "partial"
+      },
+      "points": 1,
+      "weight": 2,
+      "category": "mixed"
+    },
+    {
+      "id": "qw4",
+      "type": "numeric",
+      "prompt": "points 1, weight 1.5, exact (no tolerance).",
+      "answer": 42,
+      "points": 1,
+      "weight": 1.5,
+      "category": "mixed"
+    }
+  ]
+}

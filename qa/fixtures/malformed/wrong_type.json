@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "id": "wrong-type",
+  "title": "Malformed: weight as string",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_select",
+      "prompt": "Weight is a string here.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": "A",
+      "weight": "2"
+    }
+  ]
+}

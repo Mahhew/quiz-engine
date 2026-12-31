@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "id": "images-warn",
+  "title": "Image policy: warn (default)",
+  "description": "warn policy: validation passes; warning expected for img6 (assets/no_such_file.png).",
+  "settings": {
+    "on_missing_image": "warn"
+  },
+  "questions": [
+    {
+      "id": "img1",
+      "type": "single_select",
+      "prompt": "Question with a valid PNG.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": "A",
+      "image": {
+        "src": "assets/valid.png",
+        "alt": "Valid 1x1 PNG"
+      }
+    },
+    {
+      "id": "img2",
+      "type": "short_answer",
+      "prompt": "Question with a valid GIF.",
+      "answer": "yes",
+      "image": {
+        "src": "assets/valid.gif"
+      }
+    },
+    {
+      "id": "img3",
+      "type": "short_answer",
+      "prompt": "Question with a valid SVG.",
+      "answer": "yes",
+      "image": {
+        "src": "assets/valid.svg"
+      }
+    },
+    {
+      "id": "img4",
+      "type": "short_answer",
+      "prompt": "Question with a valid WebP.",
+      "answer": "yes",
+      "image": {
+        "src": "assets/valid.webp"
+      }
+    },
+    {
+      "id": "img5",
+      "type": "short_answer",
+      "prompt": "Question with a corrupt-but-present image file.",
+      "answer": "yes",
+      "image": {
+        "src": "assets/corrupt.png"
+      }
+    },
+    {
+      "id": "img6",
+      "type": "short_answer",
+      "prompt": "Question referencing a MISSING image file.",
+      "answer": "yes",
+      "image": {
+        "src": "assets/no_such_file.png"
+      }
+    }
+  ]
+}

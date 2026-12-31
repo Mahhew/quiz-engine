@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "id": "images-strict",
+  "title": "Image policy: strict",
+  "description": "strict policy: validation must FAIL on the missing image reference.",
+  "settings": {
+    "on_missing_image": "strict"
+  },
+  "questions": [
+    {
+      "id": "img1",
+      "type": "single_select",
+      "prompt": "Valid image present.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": "A",
+      "image": {
+        "src": "assets/valid.png"
+      }
+    },
+    {
+      "id": "img2",
+      "type": "short_answer",
+      "prompt": "Missing image referenced.",
+      "answer": "yes",
+      "image": {
+        "src": "assets/no_such_file.png"
+      }
+    }
+  ]
+}

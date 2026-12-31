@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quiz-engine.local/schema/quiz-1.x.schema.json",
+  "title": "Quiz Engine — Quiz File (schema_version 1.x)",
+  "description": "Contract for quiz definition files consumed by quiz_engine. Each quiz file carries schema_version (semver); this schema covers 1.x. Breaking format changes bump the major and produce a new schema file.",
+  "type": "object",
+  "required": ["schema_version", "id", "title", "questions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semver of the quiz format this file follows, e.g. \"1.0.0\"."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable unique quiz identifier."
+    },
+    "title": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "author": {"type": "string"},
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional run settings; all keys have defaults when omitted.",
+      "properties": {
+        "shuffle_questions": {"type": "boolean", "default": false},
+        "shuffle_options": {
+          "type": "boolean",
+          "default": false,
+          "description": "Shuffle choice presentation: single/multi options, matching right side + distractors, ordering items (ordering items are always presented shuffled regardless)."
+        },
+        "random_seed": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Optional seed; same seed reproduces the same shuffled order."
+        },
+        "pass_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction of total weighted points required to pass; omit for no pass/fail verdict."
+        },
+        "timing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "enum": ["none", "per_question", "per_quiz"],
+              "default": "none"
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Required when mode is not \"none\". per_question: countdown per question (expiry auto-advances). per_quiz: whole-quiz countdown (expiry auto-submits)."
+            }
+          }
+        },
+        "on_missing_image": {
+          "enum": ["warn", "strict"],
+          "default": "warn",
+          "description": "warn: log a warning, question stays functional. strict: validation fails on any missing referenced image."
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/question"}
+    }
+  },
+  "$defs": {
+    "question": {
+      "oneOf": [
+        {"$ref": "#/$defs/q_single_select"},
+        {"$ref": "#/$defs/q_multi_select"},
+        {"$ref": "#/$defs/q_true_false"},
+        {"$ref": "#/$defs/q_fill_in_the_blank"},
+        {"$ref": "#/$defs/q_short_answer"},
+        {"$ref": "#/$defs/q_matching"},
+        {"$ref": "#/$defs/q_ordering"},
+        {"$ref": "#/$defs/q_numeric"}
+      ]
+    },
+    "question_common": {
+      "type": "object",
+      "required": ["id", "type", "prompt"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "description": "Unique within the quiz (uniqueness enforced at load time)."
+        },
+        "type": {
+          "enum": ["single_select", "multi_select", "true_false", "fill_in_the_blank", "short_answer", "matching", "ordering", "numeric"]
+        },
+        "prompt": {"type": "string", "minLength": 1},
+        "points": {"type": "number", "exclusiveMinimum": 0, "default": 1},
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1,
+          "description": "Multiplier applied to the question's earned score."
+        },
+        "category": {"type": "string"},
+        "section": {
+          "type": "string",
+          "description": "Optional grouping; section totals are derived at scoring time."
+        },
+        "tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "difficulty": {"enum": ["easy", "medium", "hard"]},
+        "image": {
+          "type": "object",
+          "required": ["src"],
+          "additionalProperties": false,
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Path relative to the quiz JSON file's directory, e.g. \"assets/diagram.png\"."
+            },
+            "alt": {"type": "string"}
+          }
+        },
+        "hint": {"type": "string"},
+        "explanation": {"type": "string", "description": "Shown in review mode."}
+      }
+    },
+    "q_single_select": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "single_select"},
+            "options": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "minItems": 2,
+              "uniqueItems": true
+            },
+            "answer": {
+              "type": "string",
+              "description": "Label of the single correct option; must appear in options (checked at load time)."
+            }
+          },
+          "required": ["options", "answer"]
+        }
+      ]
+    },
+    "q_multi_select": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "multi_select"},
+            "options": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "minItems": 2,
+              "uniqueItems": true
+            },
+            "answer": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "Correct option labels; must be a subset of options (checked at load time)."
+            },
+            "scoring": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": {
+                  "enum": ["all_or_nothing", "partial"],
+                  "default": "all_or_nothing",
+                  "description": "partial: (correct picks - wrong picks) / |answer|, floored at 0."
+                }
+              }
+            }
+          },
+          "required": ["options", "answer"]
+        }
+      ]
+    },
+    "q_true_false": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "true_false"},
+            "answer": {"type": "boolean"}
+          },
+          "required": ["answer"]
+        }
+      ]
+    },
+    "q_fill_in_the_blank": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "fill_in_the_blank"},
+            "prompt": {
+              "type": "string",
+              "pattern": "\\{\\{blank\\}\\}",
+              "description": "Must contain one or more {{blank}} tokens; each blank is answered in order."
+            },
+            "answer": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "oneOf": [
+                  {"type": "string", "minLength": 1},
+                  {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+                ]
+              },
+              "description": "One entry per {{blank}} in order (count checked at load time); each entry is a string or a list of accepted variants."
+            }
+          },
+          "required": ["answer"]
+        }
+      ]
+    },
+    "q_short_answer": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "short_answer"},
+            "answer": {
+              "oneOf": [
+                {"type": "string", "minLength": 1},
+                {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+              ],
+              "description": "One or more accepted answers; any match scores."
+            },
+            "match": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": {"enum": ["exact", "contains"], "default": "exact"},
+                "case_sensitive": {"type": "boolean", "default": false}
+              }
+            }
+          },
+          "required": ["answer"]
+        }
+      ]
+    },
+    "q_matching": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "matching"},
+            "pairs": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["left", "right"],
+                "additionalProperties": false,
+                "properties": {
+                  "left": {"type": "string", "minLength": 1},
+                  "right": {"type": "string", "minLength": 1}
+                }
+              }
+            },
+            "distractors": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true,
+              "description": "Extra right-side choices; must not duplicate any pair's right label."
+            }
+          },
+          "required": ["pairs"]
+        }
+      ]
+    },
+    "q_ordering": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "ordering"},
+            "items": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "minItems": 2,
+              "uniqueItems": true,
+              "description": "Given in the correct order; presentation shuffles them."
+            },
+            "scoring": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": {
+                  "enum": ["position", "kendall_tau"],
+                  "default": "position",
+                  "description": "position: fraction of items in the correct position. kendall_tau: normalized Kendall tau correlation."
+                }
+              }
+            }
+          },
+          "required": ["items"]
+        }
+      ]
+    },
+    "q_numeric": {
+      "unevaluatedProperties": false,
+      "allOf": [
+        {"$ref": "#/$defs/question_common"},
+        {
+          "properties": {
+            "type": {"const": "numeric"},
+            "answer": {"type": "number"},
+            "tolerance": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "type": {"enum": ["absolute", "relative"], "default": "absolute"},
+                "value": {"type": "number", "minimum": 0, "default": 0}
+              },
+              "description": "Omitted => absolute tolerance of 0 (exact). absolute: |given - answer| <= value. relative: |given - answer| <= value * |answer|."
+            }
+          },
+          "required": ["answer"]
+        }
+      ]
+    }
+  }
+}

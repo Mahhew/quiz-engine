@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed — pending PM sign-off on §7 scope and §11 open items |
+| **Status** | Approved by PM 2026-12-31 (v1 scope cut + `jsonschema` dependency signed off). No further sign-off needed unless scope changes. |
 | **Owner** | Architect |
 | **Version** | 1.0 (design) |
 | **Date** | 2026-12-31 |

@@ -1,140 +1,174 @@
 # Quiz Engine — QA Test Plan
 
 **Project:** Quiz Engine — comprehensive testing software in Python
-**Status:** Draft v0.1 — derived from user requirements; final criteria to be refined against the Architect's blueprint (quiz-engine/design/) when it lands
+**Status:** v1.0 — refined against `design/blueprint.md` v1.0 + contract files `design/schema/quiz.schema.json` (draft 2020-12) and `design/schema/quiz.example.json`
 **Author:** Quality Assurance
 **Date:** 2026-12-31
-**Severity scale:** blocker / major / minor / trivial (team charter #13)
+**Severity scale:** blocker / major / minor / trivial (charter #13)
+**Execution status:** HOLD — awaiting PM confirmation of the pushed implementation commit (charter #11)
 
 ## 1. Scope & approach
 
-Functional verification of Quiz Engine against user requirements:
+Functional verification of Quiz Engine per the approved blueprint: 8 question types, weighted scoring with category/section/total breakdowns, timing, seeded randomization, attempt history, JSON/CSV export, review mode; library + CLI interface; local-first JSON file storage.
 
-- Import quizzes from JSON + image files.
-- Full testing-software features: question types, score breakdowns, session features.
-- Version control via GitHub (process requirement — QA verifies repo hygiene only where it affects deliverables; infra is DevOps/Architect scope).
+Approach: acceptance criteria (§3) mapped to blueprint sections; test matrix (§4); fixtures prepared in `qa/fixtures/` (§5); evidence conventions (§6–§7); execution plan (§8) deferred until the PM confirms the push.
 
-Approach: derive acceptance criteria (§2), execute the test matrix (§3) with recorded evidence (§4), accumulate a regression baseline in `qa/` (§5). Sign-off is advisory to the PM but required before any "done" report.
+## 2. Resolved design decisions (draft-v0.1 ambiguities → blueprint)
 
-## 2. Acceptance criteria (draft)
+| # | Draft-v0.1 ambiguity | Resolution (blueprint ref) |
+|---|----------------------|----------------------------|
+| 1 | Question-type list | **8 types** (§3): single_select, multi_select, true_false, fill_in_the_blank, short_answer, matching, ordering, numeric — with per-type scoring/partial-credit rules |
+| 2 | Interface | **Library + CLI** (§2, §8): `quiz_engine` package importable standalone; thin `quiz` CLI (argparse): validate / run / history / export / review |
+| 3 | Timing semantics | `settings.timing.mode`: none / per_question (expiry auto-advances, unanswered ⇒ 0) / per_quiz (expiry auto-submits remaining as unanswered); `seconds` required when mode ≠ none (§6) |
+| 4 | Randomization | `shuffle_questions`, `shuffle_options`, optional `random_seed` (int ≥ 0): same seed ⇒ identical order; ordering items always presented shuffled (§6) |
+| 5 | Image policy | `image.src` relative to the **quiz file's directory** (not CWD); formats PNG/JPEG/GIF(static)/WebP/SVG; `on_missing_image`: warn (default) / strict (§5) |
+| 6 | Scoring details | `earned = points × weight × normalized_correctness ∈ [0,1]`; `possible = points × weight`; total = Σearned/Σpossible; aggregates derived from question fields; `passed` when percent ≥ `pass_threshold` (omitted ⇒ no verdict) (§6) |
+| 7 | Sections vs categories | Both exist: `by_category` and `by_section` derived at scoring time; questions without a section aggregate under `""`/Unsectioned (§6) |
+| 8 | Export schema | JSON export = full report (§6 structure); CSV = flat one row per question: `question_id, type, category, section, difficulty, given, earned, possible` (§6) |
+| 9 | GitHub requirement | DevOps/Engineer scope (§11.3); QA verifies against the pushed commit per PM assignment — not QA-blocking |
 
-Where requirements are ambiguous, the Architect's blueprint is the source of truth; open questions are listed in §6.
+## 3. Acceptance criteria (mapped to blueprint)
 
-### AC-1 Question types
-- Engine supports the question types the blueprint defines (candidates: single-choice, multi-select, true/false, fill-in-the-blank, image-based). For **each** type:
-  - Correct answer → marked correct.
-  - Incorrect answer → marked incorrect.
-  - Partial credit (where the type supports it, e.g. multi-select, fill-in-the-blank) → awarded per the blueprint rubric.
-  - Empty/unanswered input → defined behavior (expected: 0 points, documented).
-- Each type accepts its declared fields and rejects invalid ones per the import schema.
+- **AC-1 Question types (§3, §9.2):** each of the 8 types loads, presents, and scores per its §3 rule, including blueprint boundary cases: multi-select partial credit (half-right), matching with distractors, ordering position vs kendall_tau, numeric exactly-at-tolerance = correct, fitb normalization (case/whitespace/punctuation).
+- **AC-2 Import validation (§4, §9.1):** schema conformance + loader cross-field rules (unique ids, answer ∈ options / ⊆ options, blank-count match, image policy); versioned schema — unknown majors rejected with clear error; deterministic import.
+- **AC-3 Images (§5):** relative-to-quiz-dir resolution; supported formats accepted; warn ⇒ warning + functional question; strict ⇒ validation failure on missing image.
+- **AC-4 Scoring (§6, §9.3):** earned/possible math exact per hand computation; category/section/total aggregates match hand calc; zero-weight question contributes 0 but appears in report; all-correct ⇒ 100%, all-incorrect ⇒ 0%.
+- **AC-5 Session features (§6):** timing modes with defined expiry behavior; seeded randomization reproducible; unseeded order may vary but stays valid.
+- **AC-6 History / export / review / library (§6–§9):** attempts persist append-only under `results/`; `quiz history` lists them; JSON export = full report; CSV export = flat per-question rows; review shows expected + explanation + hint; library usable without CLI.
 
-### AC-2 JSON import validation
-- Valid quiz JSON (per blueprint schema) imports; question count and content round-trip intact.
-- Malformed JSON (syntax error) → clear error message, no partial import.
-- Missing required field → error identifies the field and quiz element.
-- Wrong type (e.g. weight as string) → rejected with a useful message.
-- Unknown question type value → rejected with a message naming valid types (or blueprint-defined fallback).
-- Empty questions array / empty file → defined behavior (reject or documented default).
-- Import is deterministic: same input file → identical quiz state.
+## 4. Test case matrix (66 cases)
 
-### AC-3 Image handling
-- Images referenced by relative path resolve relative to the quiz file (or the documented base path).
-- Supported formats (blueprint-defined, candidates: PNG/JPEG) load; unsupported format → defined behavior (warn+placeholder or reject, documented).
-- Missing image file → no crash; defined behavior (import error with clear message, or placeholder per blueprint).
-- Corrupt image (valid extension, invalid bytes) → no crash; defined behavior.
-- Path traversal (`../` escaping quiz root) → defined, safe behavior.
+Prefixes: VAL validation · QT question types · IMG images · SCR scoring · SES session · HIS history · EXP export · REV review · LIB library · CLI commands.
 
-### AC-4 Scoring
-- Per-question weights honored: total = Σ(weight × correctness-ratio).
-- Mixed-weight quizzes verified against hand-computed fixtures.
-- Breakdowns available and exact: per-question, per-category, per-section (if sections exist), and totals — each breakdown equals the sum of its parts.
-- Edge cases:
-  - Zero-weight question → per blueprint (expected: counted as attempted, contributes 0 to score).
-  - All-correct → 100% / full marks; totals match.
-  - All-incorrect → 0%; deductions match.
-  - Single-question quiz; uniform-weight quiz.
-  - Negative / non-numeric weight → rejected at import or defined behavior.
-- Rounding/precision rule defined (e.g. 2 decimals) and applied identically in display and export.
+### VAL — import & validation (blueprint §4, §8, §9.1)
 
-### AC-5 Session features
-- Timing: per-question or per-quiz timer per blueprint; timeout triggers defined action (auto-submit expected) and marks correctly.
-- Randomization: scope defined (question order, option order); randomized output still valid per schema; reproducible when seeded (seed hook required for testing).
-- Results export: JSON and CSV exports accurate — exported values match displayed scores **exactly** (same rounding); all questions/categories present; totals match.
-- Export round-trip: if re-import of results is supported, reproduces identical state.
+| ID | Test case | Expected | Blueprint ref |
+|----|-----------|----------|---------------|
+| VAL-01 | Valid example quiz (`design/schema/quiz.example.json`) | `quiz validate` exit 0 | §9.1 |
+| VAL-02 | Minimal valid quiz (required fields only) | Passes; defaults applied | schema required |
+| VAL-03 | Malformed JSON syntax | Clear error, non-zero exit, no partial import | §8 CLI |
+| VAL-04 | Missing required field (title) | Error names missing field | §9.1 |
+| VAL-05 | Wrong field type (weight: "2") | Rejected; type error named | schema |
+| VAL-06 | Unknown question type ("drag_drop") | Rejected; valid 8 types named | §9.1 |
+| VAL-07 | Duplicate question ids | Rejected at load; ids named | §4 |
+| VAL-08 | single_select.answer not in options | Rejected | §9.1 |
+| VAL-09 | multi_select.answer not ⊆ options | Rejected | §4 |
+| VAL-10 | fitb blank count ≠ answer count | Rejected | §9.1 |
+| VAL-11 | schema_version "2.0.0" (unknown major) | Clear version error | §4 |
+| VAL-12 | Invalid semver ("version-1") | Rejected by pattern | schema |
+| VAL-13 | Unknown top-level property | Rejected (additionalProperties: false) | schema |
+| VAL-14 | Empty questions array | Rejected (minItems 1) | schema |
+| VAL-15 | timing mode ≠ none without seconds | Loader cross-field error | §4, §6 |
+| VAL-16 | pass_threshold 1.5 | Rejected (max 1) | schema |
+| VAL-17 | Deterministic import | Same file ⇒ identical quiz state | §2 |
 
-## 3. Test case matrix
+### QT — question types (§3)
 
-Prefixes: QT question types · JI JSON import · IMG images · SCR scoring · SES session. Priority drives failure severity. Full detail (fixtures, commands, observed results) recorded per §4 at execution time; this matrix is the planning baseline.
+| ID | Test case | Expected | Blueprint ref |
+|----|-----------|----------|---------------|
+| QT-01 | single_select correct + incorrect | All-or-nothing exact match | §3 |
+| QT-02 | multi_select all_or_nothing: half-right | 0 (exact set match required) | §3 |
+| QT-03 | multi_select partial: 2 right, 1 wrong, of 3 | (2−1)/3 ≈ 0.333 per formula | §3, §9.2 |
+| QT-04 | true_false both outcomes | Exact boolean match | §3 |
+| QT-05 | fitb per-blank + normalization | casefold/trim/collapse-whitespace/strip-trailing-punctuation; variants accepted; score = blanks correct / blanks | §3, §9.2 |
+| QT-06 | short_answer modes | Default exact+case-insensitive; contains mode; case_sensitive option | §3 |
+| QT-07 | matching with distractors | Score = correct pairs / total pairs; distractors don't affect score | §3, §9.2 |
+| QT-08 | ordering position mode | Correct positions / total items | §3 |
+| QT-09 | ordering kendall_tau mode | Normalized Kendall tau (standard formula) | §3, §9.2 |
+| QT-10 | numeric tolerance boundary | Exactly at tolerance = correct (≤); beyond = 0 | §3, §9.2 |
+| QT-11 | Unanswered question (any type) | 0 points, no crash, appears in report | §6 |
+| QT-12 | Ordering presentation | Items always shuffled even with shuffle_options=false | §6 |
 
-| ID | Case | Expected | Priority |
-|----|------|----------|----------|
-| QT-01 | Single-choice: correct option selected | Marked correct, full weight | high |
-| QT-02 | Single-choice: wrong option selected | Marked incorrect, 0 for question | high |
-| QT-03 | Multi-select: partially correct (subset selected) | Partial credit per rubric | high |
-| QT-04 | Multi-select: all correct / none selected | Full / zero credit | high |
-| QT-05 | True/false: both outcomes | Correct / incorrect marking | high |
-| QT-06 | Fill-in-the-blank: exact match | Marked correct | high |
-| QT-07 | Fill-in-the-blank: case/whitespace variants | Per blueprint tolerance rules | medium |
-| QT-08 | Unanswered question (any type) | Defined behavior, no crash, 0 pts | high |
-| QT-09 | Image-based question renders and grades | Renders; grades per type rules | medium (if in blueprint) |
-| JI-01 | Valid minimal quiz JSON | Imports; content round-trips | high |
-| JI-02 | Valid full quiz (all types, weights, categories) | Imports intact | high |
-| JI-03 | Malformed JSON (syntax error) | Clear error, no partial import | high |
-| JI-04 | Missing required field | Error names field/element | high |
-| JI-05 | Wrong type (weight as string) | Rejected with useful message | high |
-| JI-06 | Unknown question type value | Rejected, valid types named | high |
-| JI-07 | Empty questions array / empty file | Defined behavior | medium |
-| JI-08 | Duplicate question IDs / option text | Rejected or deduped per schema | medium |
-| JI-09 | Large quiz (100 questions) | Imports correctly, sane runtime | low |
-| IMG-01 | Relative-path image reference | Resolves relative to quiz file | high |
-| IMG-02 | Supported format (PNG) | Loads/displays | high |
-| IMG-03 | Unsupported format | Defined behavior, documented | medium |
-| IMG-04 | Missing image file | No crash; defined behavior | high |
-| IMG-05 | Corrupt image bytes | No crash; defined behavior | high |
-| SCR-01 | Equal weights, all correct | 100% / full marks | high |
-| SCR-02 | All incorrect | 0%; deductions match | high |
-| SCR-03 | Mixed weights, hand-computed fixture | Score matches computation exactly | high |
-| SCR-04 | Zero-weight question | Per blueprint; no score impact | medium |
-| SCR-05 | Per-question breakdown | Exact per question | high |
-| SCR-06 | Per-category breakdown | Exact; sums to total | high |
-| SCR-07 | Per-section breakdown (if sections exist) | Exact; sums to total | medium |
-| SCR-08 | Totals vs breakdown sums; rounding consistency | Equal everywhere (display=export) | high |
-| SCR-09 | Single-question quiz | Correct total, no div-by-zero | medium |
-| SES-01 | Timer countdown (per blueprint scope) | Fires at limit | medium |
-| SES-02 | Timeout action | Auto-submit (or per blueprint), marked correctly | high |
-| SES-03 | Question-order randomization, seeded | Valid output; reproducible with same seed | medium |
-| SES-04 | Option-order randomization (if applicable) | Valid output; answers still grade correctly | medium |
-| SES-05 | JSON export | Matches displayed scores exactly | high |
-| SES-06 | CSV export | Matches displayed scores exactly; totals match | high |
-| SES-07 | Export completeness | All questions/categories/sections present | high |
+### IMG — images (§5)
 
-## 4. Evidence & reproducibility conventions
+| ID | Test case | Expected | Blueprint ref |
+|----|-----------|----------|---------------|
+| IMG-01 | Relative src resolves vs quiz dir, not CWD | Passes from foreign CWD | §5 |
+| IMG-02 | Supported formats (png/gif/svg/webp) | Accepted by validator | §5 |
+| IMG-03 | warn policy + missing image | Warning naming question id + path; question stays functional | §5, §9.4 |
+| IMG-04 | strict policy + missing image | Validation fails | §5, §9.4 |
+| IMG-05 | Corrupt image bytes, valid extension | Existence check passes; no crash | §5 |
 
-Every executed case is recorded in `qa/results/` with:
+### SCR — scoring (§6, §9.3)
 
-1. **Fixture**: exact input file(s), stored under `qa/fixtures/`.
-2. **Steps**: copy-pasteable command(s) or UI steps.
-3. **Expected vs observed** result.
-4. **Verdict**: pass/fail (+ severity if fail).
+| ID | Test case | Expected | Blueprint ref |
+|----|-----------|----------|---------------|
+| SCR-01 | earned = points × weight × normalized | Hand-computed fixtures match exactly | §6, §9.3 |
+| SCR-02 | total = Σearned / Σpossible | Matches hand computation | §6 |
+| SCR-03 | Mixed weights (edge_zero_weight fixture) | Matches hand computation | §9.3 |
+| SCR-04 | Zero-weight question | possible 0; still appears in report | §9.3 |
+| SCR-05 | by_category breakdown | Exact; sums to total | §6 |
+| SCR-06 | by_section breakdown; no-section ⇒ ""/Unsectioned | Exact | §6 |
+| SCR-07 | passed verdict | percent ≥ pass_threshold; omitted ⇒ no verdict | §6 |
+| SCR-08 | All-correct / all-incorrect fixtures | 100% / 0%; passed true / false at threshold 0.7 | §9.3 |
+| SCR-09 | Defaults: points 1, weight 1 | Applied when omitted | schema defaults |
+| SCR-10 | points > 0 exclusive, weight ≥ 0 | Schema enforces; weight 0 allowed | schema |
 
-Bug reports live in `qa/bugs/` and contain: ID, title, severity, test-case ref, environment, repro steps, expected, actual, evidence (output/files/screenshots). Verification must be reproducible by someone else from these docs alone.
+### SES — session features (§6)
 
-## 5. Regression baseline
+| ID | Test case | Expected | Blueprint ref |
+|----|-----------|----------|---------------|
+| SES-01 | per_question timing | Countdown; expiry auto-advances, unanswered ⇒ 0 | §6 |
+| SES-02 | per_quiz timing | Whole-quiz countdown; expiry auto-submits remaining as unanswered | §6 |
+| SES-03 | Timing mode none | No countdown | §6 |
+| SES-04 | shuffle_questions, seeded | Same seed ⇒ identical order across runs | §6, §9.6 |
+| SES-05 | No seed | Order may vary; output still valid | §9.6 |
+| SES-06 | shuffle_options | Presentation shuffled; grading unaffected | §6 |
 
-`qa/` accumulates: `test-plan.md` (this file), `fixtures/`, `results/`, `bugs/`. After each verified delivery, the executed suite becomes the regression baseline and is re-run on every subsequent change.
+### HIS / EXP / REV / LIB / CLI
 
-## 6. Ambiguities flagged (to PM / Architect)
+| ID | Test case | Expected | Blueprint ref |
+|----|-----------|----------|---------------|
+| HIS-01 | Attempt persisted under results/ | Append-only JSON beside quiz file | §7, §9.7 |
+| HIS-02 | Attempt record structure | Matches §6 report JSON structure | §9.7 |
+| HIS-03 | quiz history | Lists id, timestamp, score | §8 |
+| HIS-04 | Multiple attempts | Append-only accumulation | §7 |
+| EXP-01 | JSON export | Full report; parses cleanly | §9.8 |
+| EXP-02 | CSV export | One row/question; columns question_id,type,category,section,difficulty,given,earned,possible | §6, §9.8 |
+| EXP-03 | Export vs displayed | Values match report exactly (same rounding) | §9.8 |
+| EXP-04 | export --out / stdout | Both modes work | §8 |
+| REV-01 | Review mode | Expected answers + explanations for every question | §9.9 |
+| REV-02 | Hint availability | Hint shown in review | §7 |
+| LIB-01 | Library standalone | import quiz_engine; load_quiz/score_attempt without CLI | §8, §9.10 |
+| LIB-02 | Report object | total / by_category / by_section / questions | §8 |
+| LIB-03 | No I/O side effects | None outside explicit persistence | §8 |
+| CLI-01 | quiz validate exit codes | 0 pass / non-zero fail; errors with question ids | §8 |
+| CLI-02 | quiz run | Interactive session applies settings | §8 |
+| CLI-03 | All five commands | validate/run/history/export/review present & functional | §8 |
 
-1. **Question-type list undefined** — blueprint must enumerate supported types and the partial-credit rubric (blocks QT-03…QT-09 finalization).
-2. **Interface** — CLI, interactive UI, or library API? Determines how every test is invoked; plan assumes a scriptable interface.
-3. **Timing semantics** — per-question vs per-quiz; timeout behavior (auto-submit vs pause).
-4. **Randomization** — seeded vs unseeded; scope (questions vs options). Reproducibility requires a seed hook.
-5. **Image policy** — required vs optional per question; missing/corrupt behavior (reject vs warn+placeholder); supported format list.
-6. **Scoring details** — weight scope (per-question vs per-category vs both); rounding rule; whether zero-weight questions count as attempts.
-7. **Sections** — do quizzes have a section level above category? (Affects SCR-07.)
-8. **Export schema** — JSON/CSV field names/structure must be defined to verify "export matches displayed".
-9. **GitHub requirement vs charter** — user requirements say GitHub; charter #7 requires a proposal + PM approval for remote repos. Flagging for completeness (DevOps/Architect scope, not QA-blocking).
+## 5. Fixtures (`qa/fixtures/`)
 
-## 7. Sign-off criteria
+Prepared edge-case fixtures with hand-computed expectations (full inventory + math in `qa/fixtures/README.md`):
+
+- **Scoring quizzes:** `edge_zero_weight.json` (zero-weight + mixed weights), `edge_all_correct.json` (perfect-score, pass verdict), `edge_all_incorrect.json` (zero-score), each with response sets for `score_attempt`.
+- **Malformed variants:** `malformed/` — 14 files covering syntax error, missing field, wrong type, unknown type, duplicate ids, blank-count mismatch, answer-not-in-options / not-subset, bad semver, unknown major, unknown property, empty questions, missing timing seconds, pass_threshold out of range.
+- **Image cases:** `image_cases/` — warn vs strict policies, valid assets in png/gif/svg/webp, corrupt-but-present file, missing file reference.
+
+All well-formed fixtures pre-validated against `design/schema/quiz.schema.json` (draft 2020-12) at creation time.
+
+## 6. Evidence & reproducibility conventions
+
+Every executed case recorded in `qa/results/` with: fixture used, copy-pasteable steps/commands, expected vs observed, verdict (pass/fail + severity if fail). Bug reports in `qa/bugs/`: ID, title, severity, test-case ref, environment (commit), repro steps, expected, actual, evidence. Verification reproducible from these docs alone (charter: docs mandatory).
+
+## 7. Regression baseline
+
+After each verified delivery, the executed suite becomes the regression baseline; re-run on every subsequent change. Baseline artifacts: this plan, `fixtures/`, `results/`, `bugs/`.
+
+## 8. Execution plan (after PM confirms push)
+
+1. Verify the pushed commit exists (git remote/log) — record commit hash as test environment.
+2. Run Engineer's unit suite (49 tests) — record evidence.
+3. Independent verification: `quiz validate` against all fixtures (incl. `design/schema/quiz.example.json`); library scoring checks via `load_quiz` + `score_attempt` with fixture response sets; CLI run/history/export/review; timing/randomization via short-duration runs.
+4. Hand-computation checks per `qa/fixtures/README.md`.
+5. Record everything in `qa/results/`; bug reports to `qa/bugs/` with severity per charter #13.
+
+## 9. Remaining open items (non-blocking; flagged to PM/Architect)
+
+1. **Rounding precision** — report example shows percent 81.3 (1 decimal) but no explicit rule; verify display/export consistency and ask Architect to pin the rule (minor).
+2. **CSV "given" representation** for complex answers (multi_select list, matching pairs, ordering) unspecified — propose deterministic string form; verify parseability (minor).
+3. **Unsupported image extensions** (e.g. .bmp) — v1 validator checks existence only per §5; propose accept-with-existence-check (trivial).
+4. **Kendall tau formula** — §3 says "normalized Kendall tau" without the formula; verify implementation against standard τ = 1 − 2D/(n(n−1)) during execution (minor).
+
+## 10. Sign-off criteria
 
 QA recommends sign-off when: all matrix cases pass, or all failures are minor/trivial with documented workarounds, and no unresolved blocker/major defects exist. PM makes the final "done" call (charter #14).

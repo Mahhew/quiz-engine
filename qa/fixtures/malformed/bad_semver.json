@@ -1,0 +1,17 @@
+{
+  "schema_version": "version-1",
+  "id": "bad-semver",
+  "title": "Malformed: schema_version not semver",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_select",
+      "prompt": "Version string is 'version-1'.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": "A"
+    }
+  ]
+}

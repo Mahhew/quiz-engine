@@ -18,7 +18,7 @@ jobs:
             requirements*.txt
             pyproject.toml
       - name: Install dev dependencies
-        run: pip install -r requirements-dev.txt
+        run: pip install -r requirements-dev.txt -r requirements.txt
       - name: Lint (ruff)
         run: ruff check .
       - name: Test (pytest)

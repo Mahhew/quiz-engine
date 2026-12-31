@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "id": "blank-mismatch",
+  "title": "Malformed: fitb blank count != answer count",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_in_the_blank",
+      "prompt": "Photosynthesis happens in the {{blank}} and produces {{blank}}.",
+      "answer": [
+        "chloroplast"
+      ]
+    }
+  ]
+}

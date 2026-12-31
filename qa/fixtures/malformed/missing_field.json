@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "id": "missing-title",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_select",
+      "prompt": "Valid question.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": "A"
+    }
+  ]
+}

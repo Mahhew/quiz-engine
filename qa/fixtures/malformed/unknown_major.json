@@ -1,0 +1,17 @@
+{
+  "schema_version": "2.0.0",
+  "id": "unknown-major",
+  "title": "Malformed: unknown schema major version",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_select",
+      "prompt": "schema_version 2.0.0 is outside this schema's 1.x scope.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": "A"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Runtime dependencies (blueprint §8: only required third-party dep is jsonschema).
+jsonschema>=4.0

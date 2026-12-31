@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "id": "answer-not-subset",
+  "title": "Malformed: multi_select answer not subset of options",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multi_select",
+      "prompt": "'kilogram' is not among the options.",
+      "options": [
+        "metre",
+        "second",
+        "newton"
+      ],
+      "answer": [
+        "metre",
+        "kilogram"
+      ]
+    }
+  ]
+}

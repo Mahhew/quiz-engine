@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0.0",
+  "id": "syntax-broken",
+  "title": "Malformed: truncated mid-array",
+  "questions": [
+    {"id": "q1", "type": "single_select", "prompt": "Truncated on purpose"

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "id": "edge-all-correct",
+  "title": "Edge: perfect-score scenario",
+  "description": "Perfect-score fixture: all responses correct; tests fitb normalization (casefold) and pass verdict.",
+  "settings": {
+    "pass_threshold": 0.7,
+    "on_missing_image": "warn"
+  },
+  "questions": [
+    {
+      "id": "ac1",
+      "type": "true_false",
+      "prompt": "Fixture claim (answer: true).",
+      "answer": true,
+      "category": "fixture"
+    },
+    {
+      "id": "ac2",
+      "type": "single_select",
+      "prompt": "Correct option is B.",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": "B",
+      "category": "fixture"
+    },
+    {
+      "id": "ac3",
+      "type": "fill_in_the_blank",
+      "prompt": "First: {{blank}}. Second: {{blank}}.",
+      "answer": [
+        "Alpha",
+        [
+          "beta",
+          "Beta"
+        ]
+      ],
+      "points": 2,
+      "category": "fixture"
+    },
+    {
+      "id": "ac4",
+      "type": "numeric",
+      "prompt": "Answer 42 exactly.",
+      "answer": 42,
+      "category": "fixture"
+    }
+  ]
+}
