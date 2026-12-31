@@ -329,6 +329,36 @@ examples/results/
 
 `quiz history <quiz.json>` lists them (id, started_at, percent, verdict).
 
+### Resumable sessions (v2)
+
+In-progress sessions can be captured and resumed — a session survives a
+process restart instead of living only in memory:
+
+```python
+from quiz_engine import load_quiz, QuizSession
+
+quiz = load_quiz("examples/sample_quiz.json")
+session = QuizSession(quiz, seed=42)
+session.start()
+session.submit("A")                 # ... answer some questions
+path = session.save()               # atomic write under sessions/ beside the quiz
+
+# ... later, in a fresh process:
+resumed = QuizSession.load(quiz, session.session_id)   # zero state loss
+report = resumed.finish()
+```
+
+- **Capture/restore:** `session.state()` returns the full session as a
+  JSON-serializable dict — id, question order, seed, answers so far, RNG
+  position, and the remaining timing budget. `QuizSession.restore(quiz,
+  state)` rebuilds it exactly; countdowns continue from where they paused
+  (they do not reset).
+- **Storage:** one JSON file per session under `sessions/` beside the quiz
+  (atomic temp-file + rename writes; `sessions/` is gitignored). Completed
+  sessions roll into `results/` as attempt history, unchanged.
+- **Compatibility:** additive only — schema 1.x and the v1 API are
+  untouched (see the [schema-evolution policy](design/schema-evolution-policy.md)).
+
 ## Export formats
 
 ### JSON — full report
@@ -493,7 +523,9 @@ report = session.get_report()
 Other useful exports: `grade()` / `GradeResult` (single-question grading),
 `build_report()` (aggregate custom results), `persist_attempt()` /
 `list_attempts()` / `load_attempt()` (attempt history), `export_json()` /
-`export_csv()` (file exports).
+`export_csv()` (file exports), and the v2 session-persistence helpers
+`sessions_dir()` plus `QuizSession.state()` / `restore()` / `save()` /
+`load()` (resumable sessions — see *Session features* above).
 
 ## Project layout
 
