@@ -17,3 +17,12 @@
 **Task:** QA re-runs the single-command verification driver to confirm **24/24** — including the deferred E3 policy-doc acceptance check (AC-5). Sign off on pass (charter #14); file any residual defects as GitHub issues + `qa/bugs/`. Goal: flip the v2 Phase 1 verdict from FAIL (BUG-001) to PASS.
 
 **Note:** GO DM to QA was blocked by `gateway.bot_loop_guard.max_hops` (4-message cap); re-send on channel reset (next PM patrol).
+
+## v2 Phase 2 kickoff — web frontend + accessibility (assigned)
+
+**Context:** v2 Phase 1 delivered + QA-verified (24/24; session state/restore/save/load, resumable `sessions/` persistence, 80 tests, README + E3 schema-evolution policy). BUG-001 resolved (GitHub issue #1 closed).
+
+**Assignments:**
+- **Architect** — frontend architecture + stack-gate (E5) recommendation: FastAPI+htmx vs static SPA, weighed against local-first (no cloud backend required), accessibility, and reuse of the library/CLI + session API. Deliverable: `design/web-frontend.md`. Flag cost/lock-in/scope to PM.
+- **DevOps** — infra/hosting evaluation of the stack options + deployment path (local-first constraint). Deliverable: short infra recommendation feeding `design/web-frontend.md`. Flag infra cost/lock-in to PM.
+- **Engineer** — implementation follows once the stack gate + design land (not yet assigned).
