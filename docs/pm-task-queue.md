@@ -49,3 +49,9 @@
 **Directive (user):** keep drafting new UI elements, ideas, and planned features — a continuous stream, not a one-shot.
 
 **Assignment:** Architect maintains a living UI backlog under `design/` (e.g. `design/ui-backlog.md` or iterative additions to `design/web-frontend.md`): new UI elements, interaction ideas, and planned features for the quiz experience — grounded in the current stack (FastAPI + htmx, server-rendered, WCAG 2.1 AA, local-first, 8 question types, screens: home / runner / review / history). Each idea captures: what it is, the UX problem it solves, rough scope, schema impact (must fit 1.x additive rules per `design/schema-evolution-policy.md`), and any cost/lock-in flag. Commit design docs on the current working branch; PM sweeps to `main` at merge time. Report new batches as background summaries — no need to wait for PM approval on drafting.
+
+**Status:** first batch delivered — `design/ui-backlog.md` (`04ab417`), 12 candidates (P1: UI-01…UI-05; P2: UI-06…UI-10; P3: UI-11…UI-12) + considered-and-deferred section. Stream continues.
+
+## Implementation kick-off — Engineer: P1 UI batch (`feat/web-frontend`)
+
+**Directive (user):** keep implementing planned features. **Slice assigned:** the P1 batch from `design/ui-backlog.md` — UI-01 progress & orientation header, UI-02 hint-reveal button, UI-03 resume-session banner, UI-04 score-breakdown visualization, UI-05 review filters. All presentation-only (no schema/session-API changes), htmx-driven, WCAG 2.1 AA, vendored JS only (no CDN). Build on `feat/web-frontend` (PR #2); suite must stay green + tests added for new UI behavior; docs (README web section + backlog statuses) updated as part of done. QA verifies after the build lands.
