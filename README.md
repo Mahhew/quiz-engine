@@ -480,6 +480,17 @@ moves to the new question on every htmx swap; the question region is
 missing; verdicts use icon + word, never color alone; timing expiry is
 text-based.
 
+**P1 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
+UI-01–05): sticky orientation header (quiz title + "Question n of N" +
+progress bar, updated on every htmx question swap via out-of-band
+elements); "Show hint" disclosure on the runner question (native
+`<details>`, uses the existing `hint` field — no schema change);
+"Continue where you left off" resume banner on home with progress % from
+runtime session state; earned-vs-possible CSS bars per category/section
+on review (server-rendered, no chart library); htmx review filters
+(verdict / category / difficulty) with server-side filtering — no page
+reload.
+
 ## Image handling
 
 Reference an image from any question (blueprint §5):

@@ -1,9 +1,10 @@
-{# Swappable question region: progress + text timing, image (with text
-   fallback), the per-type component inside a fieldset/legend, hint, and
-   the answer + finish forms. Rendered standalone by the answer/finish
-   routes (htmx outerHTML swap) and included by the runner page. #}
+{# Swappable question region. UI-01: the sticky orientation header is
+   included here with hx-oob so it updates on every answer swap. Progress
+   + text timing live in the header; the region carries the image (with
+   text fallback), the per-type component inside a fieldset/legend, a hint
+   disclosure (UI-02), and the answer + finish forms. #}
+{% include "partials/runner_header.html" %}
 <div id="question-region" aria-live="polite">
-  <p class="progress">Question {{ position }} of {{ total }}{% if timing_text %} · <span class="timing">{{ timing_text }}</span>{% endif %}</p>
   {% if question.image %}
     {% if image_ok %}
     <figure class="question-image">
@@ -21,7 +22,12 @@
       <legend>{{ question.prompt }}</legend>
       {% include "questions/" ~ question.type.value ~ ".html" %}
     </fieldset>
-    {% if question.hint %}<p class="hint">Hint: {{ question.hint }}</p>{% endif %}
+    {% if question.hint %}
+    <details class="hint-disclosure">
+      <summary>Show hint</summary>
+      <p class="hint">{{ question.hint }}</p>
+    </details>
+    {% endif %}
     <p class="actions"><button type="submit">Submit answer</button></p>
   </form>
   <form class="finish-form" method="post" action="/sessions/{{ session.session_id }}/finish"

@@ -16,31 +16,31 @@
 
 ## P1 — quick wins (no schema impact, small scope)
 
-### UI-01 · Progress & orientation header — **P1, S**
+### UI-01 · Progress & orientation header — **P1, S — implemented (PR #2)**
 - **What:** Sticky runner header: quiz title, "Question n of N", slim progress bar; persists across question swaps.
 - **UX problem:** Test-takers lose track of position and remaining length mid-quiz; orientation anxiety suppresses performance.
 - **Schema impact:** None (presentation of existing session state).
 - **Cost/lock-in:** None.
 
-### UI-02 · Hint reveal button — **P1, S**
+### UI-02 · Hint reveal button — **P1, S — implemented (PR #2)**
 - **What:** Optional "Show hint" disclosure on the runner question; uses the existing `hint` field.
 - **UX problem:** One-size prompts stall learners who need scaffolding; hiding hints behind a click keeps them available without spoiling.
 - **Schema impact:** None — `hint` already exists in 1.x.
 - **Cost/lock-in:** None.
 
-### UI-03 · Resume-session banner — **P1, S**
+### UI-03 · Resume-session banner — **P1, S — implemented (PR #2)**
 - **What:** "Continue where you left off" banner on home (and on re-entry) for open sessions, with progress %; complements the existing Resume action.
 - **UX problem:** Interrupted sessions are invisible; resuming feels risky/friction-heavy when the user can't see progress.
 - **Schema impact:** None — session state is runtime data (`sessions/`).
 - **Cost/lock-in:** None.
 
-### UI-04 · Score-breakdown visualization — **P1, S–M**
+### UI-04 · Score-breakdown visualization — **P1, S–M — implemented (PR #2)**
 - **What:** Review screen: horizontal earned-vs-possible bars per category and section; server-rendered CSS bars (no chart library).
 - **UX problem:** Raw numbers don't reveal strengths/weaknesses at a glance; visual comparison drives the "what should I study next" reaction.
 - **Schema impact:** None — report already carries `by_category` / `by_section`.
 - **Cost/lock-in:** None.
 
-### UI-05 · Review filters — **P1, S**
+### UI-05 · Review filters — **P1, S — implemented (PR #2)**
 - **What:** Filter the review screen by incorrect/missed, by category, by difficulty; htmx-driven, no page reloads.
 - **UX problem:** Reviewing every question is wasteful; learners want to focus on weak areas first.
 - **Schema impact:** None — uses existing report + question metadata.

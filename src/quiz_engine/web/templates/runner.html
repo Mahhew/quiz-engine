@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ quiz.title }} — Quiz Engine{% endblock %}
 {% block content %}
-<h1>{{ quiz.title }}</h1>
+{# UI-01: the sticky orientation header lives inside the swapped fragment
+   (partials/question_region.html) with hx-oob, so it persists and updates
+   across question swaps without a page reload. #}
 {% include "partials/question_region.html" %}
 {% endblock %}

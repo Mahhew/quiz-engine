@@ -84,12 +84,16 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
             })
         return entries
 
-    def latest_open_session(quiz: Quiz) -> str | None:
-        """Most recently touched unfinished session beside the quiz, if any."""
+    def latest_open_session(quiz: Quiz) -> dict[str, Any] | None:
+        """Most recently touched unfinished session beside the quiz, if any.
+
+        Returns id + progress (answered/total/percent) from the runtime
+        session state for the home-screen resume banner (UI-03).
+        """
         directory = sessions_dir(quiz)
         if not directory.is_dir():
             return None
-        best: tuple[float, str] | None = None
+        best: tuple[float, dict[str, Any]] | None = None
         for path in directory.glob("*.json"):
             try:
                 state = json.loads(path.read_text(encoding="utf-8"))
@@ -98,8 +102,17 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
             if state.get("finished"):
                 continue
             stamp = path.stat().st_mtime
+            order = state.get("question_order") or []
+            answered = state.get("index", 0)
+            total = len(order) or len(quiz.questions)
+            info = {
+                "id": state.get("session_id", path.stem),
+                "answered": answered,
+                "total": total,
+                "pct": round(100 * answered / total) if total else 0,
+            }
             if best is None or stamp > best[0]:
-                best = (stamp, state.get("session_id", path.stem))
+                best = (stamp, info)
         return best[1] if best else None
 
     def resolve_session(session_id: str) -> QuizSession | None:
@@ -247,12 +260,23 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
         if session.is_finished:
             report = session.get_report()
             persist_attempt(report, session.quiz)
+            record = report.to_dict()
+            qmap = {q.id: q for q in session.quiz.questions}
+            categories, difficulties = _filter_options(session.quiz)
             return templates.TemplateResponse(
                 request, "partials/review_region.html", {
                     "quiz": session.quiz,
                     "session": session,
-                    "record": report.to_dict(),
-                    "question_map": {q.id: q for q in session.quiz.questions},
+                    "record": record,
+                    "question_map": qmap,
+                    "filtered_rows": _filter_rows(
+                        record["questions"], qmap, "all", "all", "all"
+                    ),
+                    "categories": categories,
+                    "difficulties": difficulties,
+                    "filter_url": f"/sessions/{session.session_id}/review",
+                    "position": len(session.quiz.questions),
+                    "total": len(session.quiz.questions),
                 }
             )
         return templates.TemplateResponse(
@@ -267,17 +291,34 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
         report = session.finish()
         session.save()
         persist_attempt(report, session.quiz)
+        record = report.to_dict()
+        qmap = {q.id: q for q in session.quiz.questions}
+        categories, difficulties = _filter_options(session.quiz)
         return templates.TemplateResponse(
             request, "partials/review_region.html", {
                 "quiz": session.quiz,
                 "session": session,
-                "record": report.to_dict(),
-                "question_map": {q.id: q for q in session.quiz.questions},
+                "record": record,
+                "question_map": qmap,
+                "filtered_rows": _filter_rows(
+                    record["questions"], qmap, "all", "all", "all"
+                ),
+                "categories": categories,
+                "difficulties": difficulties,
+                "filter_url": f"/sessions/{session.session_id}/review",
+                "position": len(session.quiz.questions),
+                "total": len(session.quiz.questions),
             }
         )
 
     @app.get("/sessions/{session_id}/review", response_class=HTMLResponse)
-    def review(request: Request, session_id: str) -> Response:
+    def review(
+        request: Request,
+        session_id: str,
+        verdict: str = "all",
+        category: str = "all",
+        difficulty: str = "all",
+    ) -> Response:
         session = resolve_session(session_id)
         if session is None:
             return HTMLResponse("Session not found", status_code=404)
@@ -285,11 +326,21 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
             return RedirectResponse(
                 f"/sessions/{session_id}", status_code=303
             )
+        quiz = session.quiz
+        qmap = {q.id: q for q in quiz.questions}
+        record = session.get_report().to_dict()
+        categories, difficulties = _filter_options(quiz)
         return templates.TemplateResponse(request, "review.html", {
-            "quiz": session.quiz,
+            "quiz": quiz,
             "session": session,
-            "record": session.get_report().to_dict(),
-            "question_map": {q.id: q for q in session.quiz.questions},
+            "record": record,
+            "question_map": qmap,
+            "filtered_rows": _filter_rows(
+                record["questions"], qmap, verdict, category, difficulty
+            ),
+            "categories": categories,
+            "difficulties": difficulties,
+            "filter_url": f"/sessions/{session_id}/review",
         })
 
     @app.get("/sessions/{session_id}/export")
@@ -349,7 +400,12 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
 
     @app.get("/history/review", response_class=HTMLResponse)
     def history_review(
-        request: Request, quiz: str, attempt: str
+        request: Request,
+        quiz: str,
+        attempt: str,
+        verdict: str = "all",
+        category: str = "all",
+        difficulty: str = "all",
     ) -> Response:
         quiz_path = Path(quiz)
         if not quiz_path.is_absolute():
@@ -363,11 +419,20 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
             return HTMLResponse(
                 f"Attempt {attempt!r} not found for {quiz!r}", status_code=404
             )
+        record = load_attempt(attempt_path)
+        qmap = {q.id: q for q in loaded.questions}
+        categories, difficulties = _filter_options(loaded)
         return templates.TemplateResponse(request, "review.html", {
             "quiz": loaded,
             "session": None,
-            "record": load_attempt(attempt_path),
-            "question_map": {q.id: q for q in loaded.questions},
+            "record": record,
+            "question_map": qmap,
+            "filtered_rows": _filter_rows(
+                record["questions"], qmap, verdict, category, difficulty
+            ),
+            "categories": categories,
+            "difficulties": difficulties,
+            "filter_url": f"/history/review?quiz={quiz}&attempt={attempt}",
         })
 
     return app
@@ -404,3 +469,43 @@ def _parse_answer(question: Question, form: Any) -> Any:
         except ValueError:
             return raw  # grader reports "not a number" for non-numeric input
     return form.get("answer", "")
+
+
+def _filter_rows(
+    rows: list[dict[str, Any]],
+    question_map: dict[str, Question],
+    verdict: str,
+    category: str,
+    difficulty: str,
+) -> list[dict[str, Any]]:
+    """UI-05 review filters: verdict (all/correct/incorrect/missed),
+    category, difficulty. Presentation-only — report rows pass through
+    untouched; 'missed' = no answer given, 'incorrect' = answered but
+    not marked correct by the library."""
+    kept = []
+    for row in rows:
+        q = question_map.get(row.get("id"))
+        given = row.get("given")
+        missed = given is None or given == "" or given == [] or given == {}
+        if verdict == "correct" and not row.get("correct"):
+            continue
+        if verdict == "incorrect" and (row.get("correct") or missed):
+            continue
+        if verdict == "missed" and not missed:
+            continue
+        if category != "all" and (q is None or q.category != category):
+            continue
+        if difficulty != "all" and (q is None or q.difficulty != difficulty):
+            continue
+        kept.append(row)
+    return kept
+
+
+def _filter_options(quiz: Quiz) -> tuple[list[str], list[str]]:
+    """Filter dropdown options derived from the quiz's own metadata."""
+    categories = sorted({q.category for q in quiz.questions if q.category})
+    difficulties = [
+        d for d in ("easy", "medium", "hard")
+        if any(q.difficulty == d for q in quiz.questions)
+    ]
+    return categories, difficulties

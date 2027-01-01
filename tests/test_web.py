@@ -25,17 +25,20 @@ WEB_QUIZ = {
     "questions": [
         {"id": "w1", "type": "single_select", "prompt": "Pick one.",
          "options": ["Alpha", "Beta", "Gamma"], "answer": "Beta",
-         "category": "basics", "section": "core"},
+         "category": "basics", "section": "core",
+         "hint": "Think about the Greek alphabet.", "difficulty": "easy"},
         {"id": "w2", "type": "true_false", "prompt": "Water is wet?", "answer": True,
          "category": "basics", "section": "core"},
         {"id": "w3", "type": "multi_select", "prompt": "Pick two.",
          "options": ["X", "Y", "Z"], "answer": ["X", "Y"],
-         "scoring": {"mode": "partial"}, "category": "advanced", "section": "core"},
+         "scoring": {"mode": "partial"}, "category": "advanced",
+         "section": "core", "difficulty": "hard"},
         {"id": "w4", "type": "fill_in_the_blank",
          "prompt": "The {{blank}} and the {{blank}}.", "answer": ["sun", "moon"],
          "category": "advanced", "section": "bonus"},
         {"id": "w5", "type": "short_answer", "prompt": "Capital of France?",
-         "answer": "Paris", "category": "general", "section": "bonus"},
+         "answer": "Paris", "category": "general", "section": "bonus",
+         "difficulty": "medium"},
         {"id": "w6", "type": "matching", "prompt": "Match capitals.",
          "pairs": [{"left": "France", "right": "Paris"},
                    {"left": "Japan", "right": "Tokyo"}],
@@ -189,3 +192,100 @@ def test_all_eight_type_components_render(client, quiz_dir):
     # The last answer finished the session: results region + attempt persisted.
     assert "Results" in response.text
     assert len(list((quiz_dir / "results").glob("*.json"))) == 1
+
+
+def test_ui01_progress_header_and_oob_swap(client, quiz_dir):
+    """UI-01: sticky header (title + Question n of N + progressbar) that
+    updates on every htmx question swap via out-of-band elements."""
+    session_id = _start(client)
+    response = client.get(f"/sessions/{session_id}")
+    assert 'id="runner-header"' in response.text
+    assert "Web Test Quiz" in response.text  # quiz title in header
+    assert "Question 1 of 8" in response.text
+    assert 'role="progressbar"' in response.text
+    # Answer w1 -> the fragment carries the oob header for question 2.
+    response = client.post(f"/sessions/{session_id}/answer", data={"answer": "Alpha"})
+    assert 'hx-oob="true"' in response.text
+    assert "Question 2 of 8" in response.text
+    assert 'aria-valuenow="2"' in response.text
+
+
+def test_ui02_hint_disclosure(client, quiz_dir):
+    """UI-02: hint hidden behind a native details/summary disclosure."""
+    session_id = _start(client)
+    response = client.get(f"/sessions/{session_id}")
+    assert "<details" in response.text
+    assert "<summary" in response.text
+    assert "Show hint" in response.text
+    assert "Think about the Greek alphabet." in response.text
+
+
+def test_ui03_resume_banner_with_progress(client, quiz_dir):
+    """UI-03: home shows a Continue-where-you-left-off banner with
+    progress % derived from runtime session state."""
+    session_id = _start(client)
+    client.post(f"/sessions/{session_id}/answer", data={"answer": "Alpha"})
+    response = client.get("/")
+    assert "Continue where you left off" in response.text
+    assert "1 of 8" in response.text
+    assert "12%" in response.text  # round(100 * 1/8)
+    assert session_id in response.text
+
+
+def test_ui04_score_bars(client, quiz_dir):
+    """UI-04: earned-vs-possible CSS bars per category and section
+    (server-rendered, no chart library)."""
+    session_id = _start(client)
+    client.post(f"/sessions/{session_id}/answer", data={"answer": "Alpha"})
+    client.post(f"/sessions/{session_id}/answer", data={"answer": "true"})
+    client.post(f"/sessions/{session_id}/finish", data={})
+    response = client.get(f"/sessions/{session_id}/review")
+    assert 'class="score-bar"' in response.text
+    assert "score-bar-fill" in response.text
+    assert 'aria-hidden="true"' in response.text  # bars are decorative;
+    # numbers stay in text cells (no color-only signaling)
+    assert "By category" in response.text
+    assert "By section" in response.text
+
+
+def test_ui05_review_filters(client, quiz_dir):
+    """UI-05: htmx filter form (no page reloads) + server-side filtering
+    by verdict / category / difficulty."""
+    session_id = _start(client)
+    answers = [
+        {"answer": "Alpha"},                            # w1 incorrect
+        {"answer": "true"},                             # w2 correct
+        {"answer": ["X", "Z"]},                         # w3 partial
+        {"blank": ["sun", "earth"]},                    # w4 partial
+        {"answer": "Paris"},                            # w5 correct
+        {"France": "Paris", "Japan": "Tokyo"},          # w6 correct
+        {"order": ["2", "3", "5"]},                     # w7 correct
+        {"answer": "42"},                               # w8 correct
+    ]
+    for data in answers:
+        client.post(f"/sessions/{session_id}/answer", data=data)
+    # Filter form wired for htmx swaps (hx-select keeps the page stable).
+    response = client.get(f"/sessions/{session_id}/review")
+    assert 'hx-target="#review-questions"' in response.text
+    assert 'hx-select="#review-questions"' in response.text
+    assert 'name="verdict"' in response.text
+    assert 'name="category"' in response.text
+    assert 'name="difficulty"' in response.text
+    # Verdict filter: incorrect = answered but not correct.
+    response = client.get(
+        f"/sessions/{session_id}/review", params={"verdict": "incorrect"}
+    )
+    assert "[w1]" in response.text       # answered, wrong
+    assert "[w2]" not in response.text   # correct
+    # Category filter.
+    response = client.get(
+        f"/sessions/{session_id}/review", params={"category": "basics"}
+    )
+    assert "[w1]" in response.text and "[w2]" in response.text
+    assert "[w3]" not in response.text
+    # Difficulty filter.
+    response = client.get(
+        f"/sessions/{session_id}/review", params={"difficulty": "easy"}
+    )
+    assert "[w1]" in response.text
+    assert "[w3]" not in response.text
