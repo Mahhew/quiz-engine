@@ -25,7 +25,11 @@ UNSECTIONED = "Unsectioned"
 
 @dataclass
 class QuestionResult:
-    """One question's outcome in a report (§6 questions row + useful extras)."""
+    """One question's outcome in a report (§6 questions row + useful extras).
+
+    ``confidence`` (UI-09, optional) is the test-taker's self-rating
+    captured with the answer; None preserves the v1 report shape.
+    """
 
     id: str
     type: str
@@ -39,9 +43,10 @@ class QuestionResult:
     time_seconds: float | None
     correct: bool
     feedback: str = ""
+    confidence: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data = {
             "id": self.id,
             "type": self.type,
             "category": self.category,
@@ -55,6 +60,11 @@ class QuestionResult:
             "correct": self.correct,
             "feedback": self.feedback,
         }
+        if self.confidence is not None:
+            # additive 1.x: the key appears only when a rating was
+            # captured, so v1 report/export shapes stay byte-identical.
+            data["confidence"] = self.confidence
+        return data
 
 
 @dataclass
@@ -97,6 +107,7 @@ def make_question_result(
     normalized: float,
     time_seconds: float | None = None,
     feedback: str = "",
+    confidence: str | None = None,
 ) -> QuestionResult:
     """Build a QuestionResult from an already-normalized correctness."""
     return QuestionResult(
@@ -112,11 +123,15 @@ def make_question_result(
         time_seconds=time_seconds,
         correct=normalized >= 1.0,
         feedback=feedback,
+        confidence=confidence,
     )
 
 
 def grade_response(
-    question: Question, given: Any, time_seconds: float | None = None
+    question: Question,
+    given: Any,
+    time_seconds: float | None = None,
+    confidence: str | None = None,
 ) -> QuestionResult:
     """Grade one response and build its QuestionResult (library helper)."""
     result = grade(question, given)
@@ -126,6 +141,7 @@ def grade_response(
         normalized=result.normalized,
         time_seconds=time_seconds,
         feedback=result.feedback,
+        confidence=confidence,
     )
 
 

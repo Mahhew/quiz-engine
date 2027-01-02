@@ -62,6 +62,16 @@
           "enum": ["warn", "strict"],
           "default": "warn",
           "description": "warn: log a warning, question stays functional. strict: validation fails on any missing referenced image."
+        },
+        "feedback_mode": {
+          "enum": ["end", "immediate"],
+          "default": "end",
+          "description": "When feedback appears: end = after the whole quiz (v1 behavior); immediate = grade + explanation after each question (practice mode)."
+        },
+        "confidence": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt-in confidence rating (low/med/high) captured with each answer and surfaced in review."
         }
       }
     },

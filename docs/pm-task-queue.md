@@ -113,3 +113,7 @@
 - [ ] Demo dry-run completed against the Architect's script
 
 **Ship-window status (PM, post-patrol):** QA PR **#9** opened (docs/qa-day2 — PM sweep; QA DM hit the bot-loop guard, artifacts were already committed). QA web-tier verdict: **22 pass / 1 fail** — the one fail is BUG-002 (runner page-level h1, minor → post-meeting backlog under the severity filter), so the P2 merge gate is effectively clear. main head `5fa3d90` (DevOps merged PR #8: ship-window procedure + release-notes draft). **Merge order:** docs PRs first (#4 batch-2 + P2 notes, #7 batch-3, #9 QA artifacts), then P2 code **#6** — merges are gated on an attended turn (background-notification turns block remote writes).
+
+- **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`. **Status: LANDED + PM-verified** — tag `v0.2.0` on `91fade6` (remote-confirmed), release published (not draft), CI green on main.
+
+**Delivery note (Engineer):** the day-2 P2 kickoff DM failed transiently (Engineer session context-compression); the compact-digest retry then hit the bot-loop guard (4-message exchange cap). No action lost — the full P2 spec is durably recorded in this file ("Next slice" section) + the delivered branch-hygiene coordination note; the Engineer picks it up from there. Exchange budget recovers as new messages flow; fold a fresh brief into the next assignment message.
