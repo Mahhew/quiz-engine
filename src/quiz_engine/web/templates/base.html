@@ -41,6 +41,7 @@
       <span class="pref">
         <label for="pref-theme">Theme</label>
         <select id="pref-theme" name="theme">
+          <option value="auto" {% if prefs.theme == "auto" %}selected{% endif %}>Auto (system)</option>
           <option value="light" {% if prefs.theme == "light" %}selected{% endif %}>Light</option>
           <option value="dark" {% if prefs.theme == "dark" %}selected{% endif %}>Dark</option>
         </select>
@@ -56,6 +57,7 @@
       <span class="pref">
         <label for="pref-motion">Motion</label>
         <select id="pref-motion" name="motion">
+          <option value="auto" {% if prefs.motion == "auto" %}selected{% endif %}>Auto (system)</option>
           <option value="normal" {% if prefs.motion == "normal" %}selected{% endif %}>Normal</option>
           <option value="reduce" {% if prefs.motion == "reduce" %}selected{% endif %}>Reduced</option>
         </select>
@@ -63,13 +65,15 @@
       <button type="submit" class="secondary">Apply</button>
     </form>
     {# UI-06 visible shortcut help; the "?" key toggles it. #}
+    {# BUG-005: aria-keyshortcuts on the trigger (summary) and each
+       shortcut element (kbd); Escape dismisses the help (keyboard.js). #}
     <details class="shortcut-help">
-      <summary>⌨ Shortcuts (?)</summary>
+      <summary aria-keyshortcuts="?">⌨ Shortcuts (?)</summary>
       <ul>
-        <li><kbd>1</kbd>–<kbd>9</kbd> select / toggle the nth option (focuses text fields)</li>
-        <li><kbd>Enter</kbd> submit the answer / continue</li>
-        <li><kbd>↑</kbd>/<kbd>↓</kbd> reorder items (ordering questions)</li>
-        <li><kbd>?</kbd> show / hide this help</li>
+        <li><kbd aria-keyshortcuts="1">1</kbd>–<kbd aria-keyshortcuts="9">9</kbd> select / toggle the nth option (focuses text fields)</li>
+        <li><kbd aria-keyshortcuts="Enter">Enter</kbd> submit the answer / continue</li>
+        <li><kbd aria-keyshortcuts="ArrowUp">↑</kbd>/<kbd aria-keyshortcuts="ArrowDown">↓</kbd> reorder items (ordering questions)</li>
+        <li><kbd aria-keyshortcuts="?">?</kbd> show / hide this help</li>
       </ul>
       <p class="meta">Shortcuts complement — never replace — built-in keyboard navigation.</p>
     </details>

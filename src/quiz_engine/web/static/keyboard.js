@@ -32,6 +32,20 @@
 
   document.addEventListener("keydown", function (event) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    // BUG-005: Escape dismisses the shortcut help when it is open,
+    // returning focus to the trigger (summary) for keyboard users.
+    if (event.key === "Escape") {
+      var help = document.querySelector(".shortcut-help");
+      if (help && help.open) {
+        event.preventDefault();
+        help.open = false;
+        var summary = help.querySelector("summary");
+        if (summary) summary.focus();
+      }
+      return;
+    }
+
     var active = document.activeElement;
     var typing = isTextField(active);
     var form = active && active.closest ? active.closest("form") : null;

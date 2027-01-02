@@ -72,7 +72,7 @@ def test_ui06_keyboard_layer_assets_and_help(client, quiz_dir):
     assert '/static/keyboard.js' in response.text
     assert '/static/htmx.min.js' in response.text  # still vendored locally
     assert 'class="shortcut-help"' in response.text
-    assert "<kbd>" in response.text
+    assert "<kbd" in response.text
     assert "select / toggle the nth option" in response.text
 
 
@@ -239,12 +239,13 @@ def test_ui09_no_confidence_when_setting_absent(quiz_dir):
 
 
 def test_ui10_prefs_form_defaults(client, quiz_dir):
-    """No cookie -> v1-neutral defaults rendered server-side."""
+    """No cookie -> OS-driven defaults (BUG-004): theme & motion follow
+    the system via 'auto'; text size keeps a neutral middle default."""
     response = client.get("/")
     assert 'action="/prefs"' in response.text
-    assert 'data-theme="light"' in response.text
+    assert 'data-theme="auto"' in response.text
     assert 'data-textsize="md"' in response.text
-    assert 'data-motion="normal"' in response.text
+    assert 'data-motion="auto"' in response.text
 
 
 def test_ui10_prefs_round_trip_via_cookie(client, quiz_dir):
@@ -267,7 +268,7 @@ def test_ui10_invalid_prefs_degrade_to_defaults(client, quiz_dir):
         follow_redirects=False,
     )
     assert response.status_code == 303
-    assert response.cookies.get(PREFS_COOKIE) == "light|md|normal"
+    assert response.cookies.get(PREFS_COOKIE) == "auto|md|auto"
 
 
 def test_ui10_first_visit_follows_system_theme(client, quiz_dir):

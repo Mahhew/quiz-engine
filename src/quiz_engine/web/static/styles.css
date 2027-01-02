@@ -195,6 +195,8 @@ th { background: var(--bg); }
 }
 .runner-title { margin: 0; font-weight: 700; font-size: 1.15rem; }
 .runner-header .progress { margin: 0.15rem 0 0.4rem; }
+/* BUG-003: feedback-mode indicator in the orientation header. */
+.feedback-mode { color: var(--muted); margin: 0.15rem 0 0.4rem; font-size: 0.92rem; }
 .progress-track {
   height: 0.5rem;
   background: var(--border);
@@ -349,6 +351,48 @@ html[data-theme="dark"] .button.secondary {
 html[data-theme="dark"] .nav-chip { background: var(--card); color: var(--accent); }
 html[data-theme="dark"] .nav-chip.current { background: var(--accent); color: #16161e; }
 
+/* --- BUG-004: OS media-query defaults (theme + motion) -------------------
+   When the visitor has made no explicit choice (data-theme / data-motion
+   = "auto"), follow the OS prefers-color-scheme / prefers-reduced-motion.
+   An explicit selection via the prefs form still wins: the concrete
+   data-* values above take precedence over these media queries. The
+   inline theme script resolves "auto" to light/dark for JS users; the
+   blocks below are the no-JS fallback. */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --text: #e8e8f0;
+    --muted: #b8b8cc;
+    --accent: #8ab4f8;
+    --border: #4a4a68;
+    --card: #23233a;
+    --bg: #16161e;
+    color-scheme: dark;
+  }
+  html[data-theme="auto"] input[type="text"],
+  html[data-theme="auto"] input[type="number"],
+  html[data-theme="auto"] select { background: #2a2a44; color: var(--text); }
+  html[data-theme="auto"] th { background: #2a2a44; }
+  html[data-theme="auto"] button,
+  html[data-theme="auto"] .button { background: var(--accent); color: #16161e; }
+  html[data-theme="auto"] button.secondary,
+  html[data-theme="auto"] .button.secondary {
+    background: var(--card);
+    color: var(--accent);
+  }
+  html[data-theme="auto"] .nav-chip { background: var(--card); color: var(--accent); }
+  html[data-theme="auto"] .nav-chip.current { background: var(--accent); color: #16161e; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="auto"] *,
+  html[data-motion="auto"] *::before,
+  html[data-motion="auto"] *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* --- UI-11 quiz-picker metadata cards --- */
 .quiz-meta {
   display: grid;
@@ -417,6 +461,7 @@ html[data-theme="dark"] .nav-chip.current { background: var(--accent); color: #1
    reduced-motion rule above disables transitions). */
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
-html[data-motion="normal"] body {
+html[data-motion="normal"] body,
+html[data-motion="auto"] body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
