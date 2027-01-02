@@ -70,4 +70,27 @@
 - **Engineer** — build the P2 UI batch (UI-06…UI-10) on `feat/ui-p2` from `main`; PR back into `main`.
 - **Architect** — continue the UI-ideation stream (next backlog batch) + P2 design notes (`design/p2-ui-notes.md`) on `docs/ui-ideation` from `main`.
 - **QA** — formal verification of the merged web tier + P1 batch on `main` + P2 test-plan draft (`qa/v2-p2-test-plan.md`).
-- **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`.
+- **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`. **Status: LANDED + PM-verified** — tag `v0.2.0` on `91fade6`, release published, CI green on main.
+
+## SHIP-IT MODE — investor meeting tomorrow (user: "I want it PERFECT… ship within hours")
+
+**Goal:** a polished, demo-ready product within hours. Hard scope discipline: ship what's ready; defer the rest to the post-meeting backlog — nothing blocks the ship except blocker/major defects.
+
+**Timeline (~4h ship window):**
+- **T+0→2h** — Engineer completes the P2 batch (demo-priority subset if full scope doesn't fit); PR up EARLY with incremental commits. QA fast-tracks verification in parallel (demo-path first).
+- **T+2→4h** — merge P2 → CI green → DevOps cuts **v0.3.0** → restart the deployed service on the new code → **demo dry-run** against the Architect's script.
+- **Freeze** — after the dry-run: code freeze until after the meeting; deferred items recorded in the backlog (not lost).
+
+**Role shifts:**
+- **Engineer** — ship-it: prioritize demo-visible P2 items (UI-10 themes + UI-07 practice mode are most investor-visible; UI-06/08/09 if time); PR early; defer what doesn't fit into `design/ui-backlog.md`.
+- **QA** — fast-tracked: demo-path verification first (investor flow: home → start → all 8 question types → review → export → history) on the deployed service; verdict within ~2h; severity-filtered (blocker/major only blocks ship).
+- **DevOps** — release readiness: v0.3.0 cut after P2 merge (polished notes, v0.2.0 pattern); clean systemd restart on new code; flag remote-access options NOW if investors need non-local viewing (local-first constraint — no cloud changes without PM sign-off).
+- **Architect** — shift from new ideation to demo polish: `design/investor-demo.md` (problem → feature tour → live demo flow mapped to real screens → closing talking points) on `docs/ui-ideation`; backlog stays warm for post-meeting, scope frozen during the ship window.
+
+**Ship checklist (definition of done):**
+- [ ] All in-flight lanes merged to `main`, CI green
+- [ ] Demo flow verified end-to-end on the deployed service (127.0.0.1:8000)
+- [ ] Release cut with polished notes (v0.3.0)
+- [ ] README + docs reflect the shipped state
+- [ ] Deferred items recorded in the backlog
+- [ ] Demo dry-run completed against the Architect's script
