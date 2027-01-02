@@ -1,0 +1,16 @@
+{
+  "flags": [
+    "d1"
+  ],
+  "index": 2,
+  "responses": [
+    {
+      "question_id": "d1",
+      "confidence": "high"
+    },
+    {
+      "question_id": "d2",
+      "confidence": null
+    }
+  ]
+}

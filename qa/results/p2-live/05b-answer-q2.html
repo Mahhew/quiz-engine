@@ -1,0 +1,88 @@
+
+
+
+
+
+<header id="runner-header" class="runner-header" hx-oob="true" aria-label="Quiz progress">
+  <p class="runner-title">P2 Demo Quiz</p>
+  <p class="progress">Question 2 of 3</p>
+  <div class="progress-track" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="3" aria-label="Question 2 of 3">
+    <div class="progress-fill" style="width: 67%"></div>
+  </div>
+</header>
+<div id="question-region" aria-live="polite">
+  
+<nav class="question-navigator" aria-label="Question navigator">
+  
+  <ol>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012445_4ceb/goto"
+            hx-post="/sessions/sess-20270102T012445_4ceb/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="d1">
+        <button type="submit"
+                class="nav-chip answered"
+                aria-current="false"
+                aria-label="Question 1: answered">
+          1 ✓
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012445_4ceb/goto"
+            hx-post="/sessions/sess-20270102T012445_4ceb/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="d2">
+        <button type="submit"
+                class="nav-chip current answered"
+                aria-current="true"
+                aria-label="Question 2: answered, current question">
+          2 ✓
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012445_4ceb/goto"
+            hx-post="/sessions/sess-20270102T012445_4ceb/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="d3">
+        <button type="submit"
+                class="nav-chip"
+                aria-current="false"
+                aria-label="Question 3: unanswered">
+          3 ○
+        </button>
+      </form>
+    </li>
+    
+  </ol>
+</nav>
+  <div class="feedback-panel">
+    <h2>Question 2 — feedback</h2>
+    <p class="feedback-verdict">
+      <span class="verdict-correct">✓ Correct</span>
+      
+      — 1.0 of
+      1.0 points
+    </p>
+    
+    
+    <p class="feedback-note"><strong>Why:</strong> Sound moves ~4x faster in water (~1480 m/s) than in air (~343 m/s).</p>
+  
+    <form method="post" action="/sessions/sess-20270102T012445_4ceb/advance"
+          hx-post="/sessions/sess-20270102T012445_4ceb/advance"
+          hx-target="#question-region" hx-swap="outerHTML">
+      <p class="actions">
+        
+        <button type="submit">Next question</button>
+        
+      </p>
+    </form>
+  </div>
+</div>

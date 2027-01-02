@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "id": "p2-demo",
+  "title": "P2 Demo Quiz",
+  "description": "Showcase quiz for the P2 UI batch: immediate feedback (practice mode) + optional confidence rating.",
+  "author": "QA",
+  "settings": {
+    "pass_threshold": 0.6,
+    "feedback_mode": "immediate",
+    "confidence": true
+  },
+  "questions": [
+    {
+      "id": "d1",
+      "type": "single_select",
+      "prompt": "Which planet is known as the Red Planet?",
+      "options": ["Venus", "Mars", "Jupiter"],
+      "answer": "Mars",
+      "points": 1,
+      "category": "astronomy",
+      "section": "Basics",
+      "difficulty": "easy",
+      "explanation": "Iron oxide (rust) on its surface gives Mars its reddish appearance."
+    },
+    {
+      "id": "d2",
+      "type": "true_false",
+      "prompt": "Sound travels faster in water than in air.",
+      "answer": true,
+      "points": 1,
+      "category": "physics",
+      "section": "Basics",
+      "difficulty": "easy",
+      "explanation": "Sound moves ~4x faster in water (~1480 m/s) than in air (~343 m/s)."
+    },
+    {
+      "id": "d3",
+      "type": "ordering",
+      "prompt": "Order these biological structures from smallest to largest.",
+      "items": ["cell", "tissue", "organ", "organ system"],
+      "scoring": { "mode": "position" },
+      "points": 2,
+      "category": "biology",
+      "section": "Core",
+      "difficulty": "medium",
+      "explanation": "Cells form tissues, tissues form organs, organs form organ systems."
+    }
+  ]
+}

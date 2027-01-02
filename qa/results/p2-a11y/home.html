@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-textsize="md" data-motion="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quizzes — Quiz Engine</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/quiz.js" defer></script>
+  <script src="/static/keyboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p class="brand"><a href="/">Quiz Engine</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/">Quizzes</a></li>
+        <li><a href="/history">History</a></li>
+      </ul>
+    </nav>
+    
+    <form class="prefs-form" method="post" action="/prefs" aria-label="Display preferences">
+      <span class="pref">
+        <label for="pref-theme">Theme</label>
+        <select id="pref-theme" name="theme">
+          <option value="light" selected>Light</option>
+          <option value="dark" >Dark</option>
+        </select>
+      </span>
+      <span class="pref">
+        <label for="pref-size">Text size</label>
+        <select id="pref-size" name="textsize">
+          <option value="sm" >Small</option>
+          <option value="md" selected>Medium</option>
+          <option value="lg" >Large</option>
+        </select>
+      </span>
+      <span class="pref">
+        <label for="pref-motion">Motion</label>
+        <select id="pref-motion" name="motion">
+          <option value="normal" selected>Normal</option>
+          <option value="reduce" >Reduced</option>
+        </select>
+      </span>
+      <button type="submit" class="secondary">Apply</button>
+    </form>
+    
+    <details class="shortcut-help">
+      <summary>⌨ Shortcuts (?)</summary>
+      <ul>
+        <li><kbd>1</kbd>–<kbd>9</kbd> select / toggle the nth option (focuses text fields)</li>
+        <li><kbd>Enter</kbd> submit the answer / continue</li>
+        <li><kbd>↑</kbd>/<kbd>↓</kbd> reorder items (ordering questions)</li>
+        <li><kbd>?</kbd> show / hide this help</li>
+      </ul>
+      <p class="meta">Shortcuts complement — never replace — built-in keyboard navigation.</p>
+    </details>
+  </header>
+  <main id="main">
+    
+<h1>Quizzes</h1>
+<p class="meta">Scanned from <code>/home/mahhew/projects/quiz-engine-qa-wt/examples</code> — local-first, schema 1.x JSON.</p>
+
+<ul class="quiz-list">
+  
+  <li class="quiz-card">
+    
+    <h2>P2 Demo Quiz</h2>
+    <p>Showcase quiz for the P2 UI batch: immediate feedback (practice mode) + optional confidence rating.</p>
+    <p class="meta">
+      3 questions · 4.0 points
+      
+      · pass mark 0.6
+    </p>
+    
+    <form class="start-form" method="post" action="/sessions">
+      <input type="hidden" name="quiz" value="p2-demo-quiz.json">
+      <label for="seed-1">Seed (optional)</label>
+      <input type="number" id="seed-1" name="seed" min="0" step="1" placeholder="random">
+      <button type="submit">Start</button>
+    </form>
+    
+  </li>
+  
+  <li class="quiz-card">
+    
+    <h2>Sample Science Quiz</h2>
+    <p>Example quiz covering all eight v1 question types.</p>
+    <p class="meta">
+      8 questions · 14.0 points
+      
+      · pass mark 0.6
+    </p>
+    
+    <form class="start-form" method="post" action="/sessions">
+      <input type="hidden" name="quiz" value="sample_quiz.json">
+      <label for="seed-2">Seed (optional)</label>
+      <input type="number" id="seed-2" name="seed" min="0" step="1" placeholder="random">
+      <button type="submit">Start</button>
+    </form>
+    
+  </li>
+  
+</ul>
+
+
+  </main>
+</body>
+</html>

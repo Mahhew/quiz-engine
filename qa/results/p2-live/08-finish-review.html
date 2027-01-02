@@ -1,0 +1,167 @@
+
+
+
+
+
+<header id="runner-header" class="runner-header" hx-oob="true" aria-label="Quiz progress">
+  <p class="runner-title">P2 Demo Quiz</p>
+  <p class="progress">Question 3 of 3</p>
+  <div class="progress-track" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="3" aria-label="Question 3 of 3">
+    <div class="progress-fill" style="width: 100%"></div>
+  </div>
+</header>
+<div id="question-region" aria-live="polite">
+  <h2>Results</h2>
+  
+<p class="meta">
+  Score: <strong>2.0 / 4.0 (50.0%)</strong>
+   — <span class="verdict-incorrect">✗ Fail</span>
+</p>
+
+<h2>By category</h2>
+<table>
+  <caption>Score breakdown per category</caption>
+  <thead><tr><th>Category</th><th>Earned</th><th>Possible</th><th>Percent</th><th>Breakdown</th></tr></thead>
+  <tbody>
+    
+    <tr>
+      <td>astronomy</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>100.0%</td>
+      <td><div class="score-bar" aria-hidden="true"><div class="score-bar-fill" style="width: 100.0%"></div></div></td>
+    </tr>
+    
+    <tr>
+      <td>physics</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>100.0%</td>
+      <td><div class="score-bar" aria-hidden="true"><div class="score-bar-fill" style="width: 100.0%"></div></div></td>
+    </tr>
+    
+    <tr>
+      <td>biology</td>
+      <td>0.0</td>
+      <td>2.0</td>
+      <td>0.0%</td>
+      <td><div class="score-bar" aria-hidden="true"><div class="score-bar-fill" style="width: 0.0%"></div></div></td>
+    </tr>
+    
+  </tbody>
+</table>
+
+
+<h2>By section</h2>
+<table>
+  <caption>Score breakdown per section</caption>
+  <thead><tr><th>Section</th><th>Earned</th><th>Possible</th><th>Percent</th><th>Breakdown</th></tr></thead>
+  <tbody>
+    
+    <tr>
+      <td>Basics</td>
+      <td>2.0</td>
+      <td>2.0</td>
+      <td>100.0%</td>
+      <td><div class="score-bar" aria-hidden="true"><div class="score-bar-fill" style="width: 100.0%"></div></div></td>
+    </tr>
+    
+    <tr>
+      <td>Core</td>
+      <td>0.0</td>
+      <td>2.0</td>
+      <td>0.0%</td>
+      <td><div class="score-bar" aria-hidden="true"><div class="score-bar-fill" style="width: 0.0%"></div></div></td>
+    </tr>
+    
+  </tbody>
+</table>
+
+<h2>Per question</h2>
+
+<form class="filter-bar" method="get" action="/sessions/sess-20270102T012445_4ceb/review"
+      hx-get="/sessions/sess-20270102T012445_4ceb/review" hx-select="#review-questions"
+      hx-target="#review-questions" hx-swap="innerHTML"
+      hx-trigger="change, submit" aria-label="Filter review questions">
+  <div>
+    <label for="filter-verdict">Verdict</label>
+    <select id="filter-verdict" name="verdict">
+      <option value="all">All</option>
+      <option value="correct">Correct</option>
+      <option value="incorrect">Incorrect</option>
+      <option value="missed">Missed</option>
+    </select>
+  </div>
+  <div>
+    <label for="filter-category">Category</label>
+    <select id="filter-category" name="category">
+      <option value="all">All</option>
+      <option value="astronomy">astronomy</option><option value="biology">biology</option><option value="physics">physics</option>
+    </select>
+  </div>
+  
+  <div>
+    <label for="filter-difficulty">Difficulty</label>
+    <select id="filter-difficulty" name="difficulty">
+      <option value="all">All</option>
+      <option value="easy">easy</option><option value="medium">medium</option>
+    </select>
+  </div>
+  
+</form>
+<div id="review-questions" aria-live="polite">
+  
+  
+  <div class="review-question">
+    <p>
+      <span class="verdict-correct">✓ Correct</span>
+      — <strong>[d1]</strong> (single_select · 1.0/1.0 pts)
+    </p>
+    <p>Which planet is known as the Red Planet?</p>
+    <dl>
+      <dt>Your answer:</dt> <dd>Mars</dd>
+      <dt>Expected:</dt> <dd>Mars</dd>
+      <dt>Confidence:</dt> <dd>high</dd>
+      
+      <dt>Why:</dt> <dd>Iron oxide (rust) on its surface gives Mars its reddish appearance.</dd>
+      
+    </dl>
+  </div>
+  
+  
+  <div class="review-question">
+    <p>
+      <span class="verdict-correct">✓ Correct</span>
+      — <strong>[d2]</strong> (true_false · 1.0/1.0 pts)
+    </p>
+    <p>Sound travels faster in water than in air.</p>
+    <dl>
+      <dt>Your answer:</dt> <dd>True</dd>
+      <dt>Expected:</dt> <dd>true</dd>
+      
+      
+      <dt>Why:</dt> <dd>Sound moves ~4x faster in water (~1480 m/s) than in air (~343 m/s).</dd>
+      
+    </dl>
+  </div>
+  
+  
+  <div class="review-question">
+    <p>
+      <span class="verdict-incorrect">✗ Incorrect</span>
+      — <strong>[d3]</strong> (ordering · 0.0/2.0 pts)
+    </p>
+    <p>Order these biological structures from smallest to largest.</p>
+    <dl>
+      <dt>Your answer:</dt> <dd>(unanswered)</dd>
+      <dt>Expected:</dt> <dd>cell → tissue → organ → organ system</dd>
+      
+      <dt>Feedback:</dt> <dd>finished early</dd>
+      <dt>Why:</dt> <dd>Cells form tissues, tissues form organs, organs form organ systems.</dd>
+      
+    </dl>
+  </div>
+  
+  
+</div>
+</div>
