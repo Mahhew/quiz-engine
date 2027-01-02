@@ -25,3 +25,10 @@ document.body.addEventListener("click", function (event) {
     list.insertBefore(row.nextElementSibling, row);
   }
 });
+
+/* UI-12 print study sheet: any [data-print] control opens the browser
+   print dialog; the @media print rules in styles.css shape the sheet. */
+document.body.addEventListener("click", function (event) {
+  var button = event.target.closest ? event.target.closest("[data-print]") : null;
+  if (button) window.print();
+});
