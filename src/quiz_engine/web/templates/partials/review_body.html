@@ -1,0 +1,100 @@
+{# Shared review body: score + verdict (icon AND word, never color-only),
+   per-category / per-section breakdowns with earned-vs-possible CSS bars
+   (UI-04, server-rendered, no chart library), and a filterable
+   per-question list (UI-05: htmx-driven, no page reloads). Consumes the
+   report record dict. #}
+<p class="meta">
+  Score: <strong>{{ record.total.earned }} / {{ record.total.possible }} ({{ record.total.percent }}%)</strong>
+  {% if record.total.passed is not none %}{% if record.total.passed %} — <span class="verdict-correct">✓ Pass</span>{% else %} — <span class="verdict-incorrect">✗ Fail</span>{% endif %}{% endif %}
+</p>
+{% if record.by_category %}
+<h2>By category</h2>
+<table>
+  <caption>Score breakdown per category</caption>
+  <thead><tr><th>Category</th><th>Earned</th><th>Possible</th><th>Percent</th><th>Breakdown</th></tr></thead>
+  <tbody>
+    {% for name, bucket in record.by_category.items() %}
+    <tr>
+      <td>{{ name }}</td>
+      <td>{{ bucket.earned }}</td>
+      <td>{{ bucket.possible }}</td>
+      <td>{{ bucket.percent }}%</td>
+      <td><div class="score-bar" aria-hidden="true"><div class="score-bar-fill" style="width: {{ bucket.percent }}%"></div></div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if record.by_section %}
+<h2>By section</h2>
+<table>
+  <caption>Score breakdown per section</caption>
+  <thead><tr><th>Section</th><th>Earned</th><th>Possible</th><th>Percent</th><th>Breakdown</th></tr></thead>
+  <tbody>
+    {% for name, bucket in record.by_section.items() %}
+    <tr>
+      <td>{{ name }}</td>
+      <td>{{ bucket.earned }}</td>
+      <td>{{ bucket.possible }}</td>
+      <td>{{ bucket.percent }}%</td>
+      <td><div class="score-bar" aria-hidden="true"><div class="score-bar-fill" style="width: {{ bucket.percent }}%"></div></div></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+<h2>Per question</h2>
+{# UI-05 filter bar: htmx GET + hx-select — server-side filtering, no page
+   reloads. The method/action fallback keeps it usable without JS. #}
+<form class="filter-bar" method="get" action="{{ filter_url }}"
+      hx-get="{{ filter_url }}" hx-select="#review-questions"
+      hx-target="#review-questions" hx-swap="innerHTML"
+      hx-trigger="change, submit" aria-label="Filter review questions">
+  <div>
+    <label for="filter-verdict">Verdict</label>
+    <select id="filter-verdict" name="verdict">
+      <option value="all">All</option>
+      <option value="correct">Correct</option>
+      <option value="incorrect">Incorrect</option>
+      <option value="missed">Missed</option>
+    </select>
+  </div>
+  <div>
+    <label for="filter-category">Category</label>
+    <select id="filter-category" name="category">
+      <option value="all">All</option>
+      {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if difficulties %}
+  <div>
+    <label for="filter-difficulty">Difficulty</label>
+    <select id="filter-difficulty" name="difficulty">
+      <option value="all">All</option>
+      {% for d in difficulties %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+</form>
+<div id="review-questions" aria-live="polite">
+  {% for row in filtered_rows %}
+  {% set q = question_map.get(row.id) %}
+  <div class="review-question">
+    <p>
+      {% if row.correct %}<span class="verdict-correct">✓ Correct</span>{% else %}<span class="verdict-incorrect">✗ Incorrect</span>{% endif %}
+      — <strong>[{{ row.id }}]</strong> ({{ row.type }} · {{ row.earned }}/{{ row.possible }} pts)
+    </p>
+    {% if q %}<p>{{ q.prompt }}</p>{% endif %}
+    <dl>
+      <dt>Your answer:</dt> <dd>{{ row.given if row.given is not none else "(unanswered)" }}</dd>
+      <dt>Expected:</dt> <dd>{{ row.expected }}</dd>
+      {% if row.feedback %}<dt>Feedback:</dt> <dd>{{ row.feedback }}</dd>{% endif %}
+      {% if q and q.explanation %}<dt>Why:</dt> <dd>{{ q.explanation }}</dd>{% endif %}
+      {% if q and q.hint %}<dt>Hint:</dt> <dd>{{ q.hint }}</dd>{% endif %}
+    </dl>
+  </div>
+  {% endfor %}
+  {% if not filtered_rows %}
+  <p class="meta">No questions match the current filters — reset a filter to see all questions.</p>
+  {% endif %}
+</div>

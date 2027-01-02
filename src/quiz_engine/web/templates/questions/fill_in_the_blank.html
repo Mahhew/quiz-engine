@@ -1,0 +1,10 @@
+{# fill_in_the_blank: one labeled text input per {{blank}} in the prompt. #}
+<p class="scoring-note">One answer per blank ({{ blank_count }} blank{{ "s" if blank_count != 1 else "" }}) — scored per blank.</p>
+<ol class="blanks">
+  {% for i in range(1, blank_count + 1) %}
+  <li>
+    <label for="blank-{{ question.id }}-{{ i }}">Blank {{ i }}</label>
+    <input type="text" id="blank-{{ question.id }}-{{ i }}" name="blank" autocomplete="off">
+  </li>
+  {% endfor %}
+</ol>

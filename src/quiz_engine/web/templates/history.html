@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}History — Quiz Engine{% endblock %}
+{% block content %}
+<h1>Attempt history</h1>
+<p class="meta">Append-only records under <code>results/</code> beside each quiz (newest first).</p>
+{% if rows %}
+<table>
+  <caption>Past attempts across all quizzes</caption>
+  <thead>
+    <tr><th>Quiz</th><th>Attempt</th><th>Started</th><th>Score</th><th>Verdict</th><th>Detail</th></tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.quiz_title }}</td>
+      <td>{{ row.attempt_id }}</td>
+      <td>{{ row.started_at }}</td>
+      <td>{% if row.percent is not none %}{{ row.percent }}%{% else %}—{% endif %}</td>
+      <td>
+        {% if row.passed is none %}—
+        {% elif row.passed %}<span class="verdict-correct">✓ Pass</span>
+        {% else %}<span class="verdict-incorrect">✗ Fail</span>{% endif %}
+      </td>
+      <td><a href="/history/review?quiz={{ row.quiz_path }}&attempt={{ row.attempt_id }}">Review</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No attempts yet. <a href="/">Start a quiz</a> to build history.</p>
+{% endif %}
+{% endblock %}

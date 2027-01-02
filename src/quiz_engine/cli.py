@@ -62,6 +62,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_rev = sub.add_parser("review", help="Per-question given vs expected + explanations.")
     p_rev.add_argument("attempt_id")
     p_rev.add_argument("--quiz", required=True, help="Quiz file for the attempt.")
+
+    p_serve = sub.add_parser("serve", help="Serve the web frontend (FastAPI + htmx, local-first).")
+    p_serve.add_argument("quiz_dir", nargs="?", default=None,
+                         help="Quiz directory or quiz JSON file (default: examples/).")
+    p_serve.add_argument("--host", default=None,
+                         help="Bind address (default 127.0.0.1; env QUIZ_HOST).")
+    p_serve.add_argument("--port", type=int, default=None,
+                         help="Port (default 8000; env QUIZ_PORT).")
+    p_serve.add_argument("--quiz-dir", dest="quiz_dir_opt", default=None,
+                         help="Quiz directory (alternative to the positional argument).")
     return parser
 
 
@@ -74,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             "history": _cmd_history,
             "export": _cmd_export,
             "review": _cmd_review,
+            "serve": _cmd_serve,
         }[args.command](args)
     except QuizLoadError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -195,6 +206,29 @@ def _cmd_review(args: argparse.Namespace) -> int:
         if q and q.hint:
             print(f"    hint:     {q.hint}")
         print()
+    return 0
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    """Serve the web frontend: one local uvicorn process, local-first."""
+    import os
+
+    from .web import create_app
+    from .web.app import DEFAULT_HOST, DEFAULT_PORT, DEFAULT_QUIZ_DIR
+
+    # Config precedence (infra gate): CLI flags > env vars > defaults.
+    host = args.host or os.environ.get("QUIZ_HOST", DEFAULT_HOST)
+    port = (args.port if args.port is not None
+            else int(os.environ.get("QUIZ_PORT", DEFAULT_PORT)))
+    quiz_dir = (args.quiz_dir or args.quiz_dir_opt
+                or os.environ.get("QUIZ_QUIZ_DIR", DEFAULT_QUIZ_DIR))
+
+    import uvicorn
+
+    app = create_app(quiz_dir)
+    print(f"Quiz Engine web frontend: http://{host}:{port} "
+          f"(quizzes from {quiz_dir}; Ctrl+C to stop)")
+    uvicorn.run(app, host=host, port=port)
     return 0
 
 

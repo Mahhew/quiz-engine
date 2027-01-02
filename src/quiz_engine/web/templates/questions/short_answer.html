@@ -1,0 +1,8 @@
+{# short_answer: free text; match-mode note (exact vs contains). #}
+{% if question.match_mode == "contains" %}
+<p class="scoring-note">Free text — your answer must contain the accepted answer.</p>
+{% else %}
+<p class="scoring-note">Free text — exact match against the accepted answer(s), case/whitespace tolerant.</p>
+{% endif %}
+<label for="answer-{{ question.id }}">Your answer</label>
+<input type="text" id="answer-{{ question.id }}" name="answer" autocomplete="off">

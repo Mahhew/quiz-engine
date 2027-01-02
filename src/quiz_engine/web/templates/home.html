@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Quizzes — Quiz Engine{% endblock %}
+{% block content %}
+<h1>Quizzes</h1>
+<p class="meta">Scanned from <code>{{ quiz_dir }}</code> — local-first, schema 1.x JSON.</p>
+{% if quizzes %}
+<ul class="quiz-list">
+  {% for entry in quizzes %}
+  <li class="quiz-card">
+    {% if entry.error %}
+    <h2>{{ entry.name }}</h2>
+    <p class="error">Cannot load this quiz: {{ entry.error }}</p>
+    <p class="meta">Fix the file (schema 1.x) and refresh to start a session.</p>
+    {% else %}
+    <h2>{{ entry.quiz.title }}</h2>
+    {% if entry.quiz.description %}<p>{{ entry.quiz.description }}</p>{% endif %}
+    <p class="meta">
+      {{ entry.quiz.questions|length }} questions · {{ entry.quiz.total_points }} points
+      {% if entry.quiz.timing_mode != "none" and entry.quiz.timing_seconds %}· timing: {{ entry.quiz.timing_mode }} {{ entry.quiz.timing_seconds }}s{% endif %}
+      {% if entry.quiz.pass_threshold is not none %}· pass mark {{ entry.quiz.pass_threshold }}{% endif %}
+    </p>
+    {% if entry.resume %}
+    {# UI-03 resume-session banner: progress from runtime session state. #}
+    <div class="resume-banner">
+      <p class="resume-title">Continue where you left off</p>
+      <p class="meta">Session {{ entry.resume.id }} · {{ entry.resume.answered }} of {{ entry.resume.total }} questions answered ({{ entry.resume.pct }}%)</p>
+      <a class="button" href="/sessions/{{ entry.resume.id }}">Resume session</a>
+    </div>
+    {% endif %}
+    <form class="start-form" method="post" action="/sessions">
+      <input type="hidden" name="quiz" value="{{ entry.path }}">
+      <label for="seed-{{ loop.index }}">Seed (optional)</label>
+      <input type="number" id="seed-{{ loop.index }}" name="seed" min="0" step="1" placeholder="random">
+      <button type="submit">Start{% if entry.resume %} a new session{% endif %}</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No quiz files found in <code>{{ quiz_dir }}</code> — add a JSON quiz file (schema 1.x) and refresh.</p>
+{% endif %}
+{% endblock %}

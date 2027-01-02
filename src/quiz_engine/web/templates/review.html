@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Review — {{ quiz.title }}{% endblock %}
+{% block content %}
+<h1>Review — {{ quiz.title }}</h1>
+{% if session %}
+<p class="meta">
+  Session {{ session.session_id }} ·
+  <a href="/sessions/{{ session.session_id }}/export?format=json">Export JSON</a> ·
+  <a href="/sessions/{{ session.session_id }}/export?format=csv">Export CSV</a> ·
+  <a href="/">Back to quizzes</a>
+</p>
+{% else %}
+<p class="meta">Attempt {{ record.attempt_id }} · <a href="/history">Back to history</a></p>
+{% endif %}
+{% include "partials/review_body.html" %}
+{% endblock %}

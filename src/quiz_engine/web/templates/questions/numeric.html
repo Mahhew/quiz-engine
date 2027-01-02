@@ -1,0 +1,8 @@
+{# numeric: number input + tolerance note. #}
+{% if question.tolerance_value %}
+<p class="scoring-note">Number input — tolerance ±{{ question.tolerance_value }} ({{ question.tolerance_type }}).</p>
+{% else %}
+<p class="scoring-note">Number input — exact match (tiny float tolerance).</p>
+{% endif %}
+<label for="answer-{{ question.id }}">Your answer</label>
+<input type="number" id="answer-{{ question.id }}" name="answer" step="any" required>

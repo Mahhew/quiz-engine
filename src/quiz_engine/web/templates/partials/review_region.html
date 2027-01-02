@@ -1,0 +1,8 @@
+{# Results region swapped in when a session finishes (last answer or
+   'Finish now'): orientation header (UI-01) + score summary + breakdown
+   bars (UI-04) + filterable per-question list (UI-05). #}
+{% include "partials/runner_header.html" %}
+<div id="question-region" aria-live="polite">
+  <h2>Results</h2>
+  {% include "partials/review_body.html" %}
+</div>

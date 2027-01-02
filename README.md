@@ -1,7 +1,8 @@
 # Quiz Engine
 
 Comprehensive quiz/testing software in Python. Quizzes are authored as JSON
-files (with image references), run interactively or programmatically, graded
+files (with image references), run interactively, programmatically, or in
+the browser, graded
 with weighted scoring and score breakdowns, persisted as append-only attempt
 records, and exported as JSON/CSV or reviewed question-by-question.
 
@@ -11,8 +12,8 @@ v1.0) and its JSON Schema contract
 draft 2020-12). Local-first: no database, no network, no external services
 ([ADR-001](design/adr/ADR-001-local-first-file-storage.md)).
 
-**Status:** v0.1.0 — implementation complete against blueprint v1.
-CI (ruff + pytest, Python 3.14) green on `main`.
+**Status:** v1 implementation (blueprint v1) + v2 Phase 1–2 (resumable
+sessions, web frontend). CI (ruff + pytest, Python 3.14) green on `main`.
 
 ## Contents
 
@@ -23,6 +24,7 @@ CI (ruff + pytest, Python 3.14) green on `main`.
 - [Session features](#session-features)
 - [Export formats](#export-formats)
 - [Review mode](#review-mode)
+- [Web frontend](#web-frontend)
 - [Image handling](#image-handling)
 - [Quiz file format reference](#quiz-file-format-reference)
 - [Programmatic API](#programmatic-api)
@@ -45,13 +47,16 @@ quiz validate examples/sample_quiz.json
 # Run it interactively (seeded for reproducibility)
 quiz run examples/sample_quiz.json --seed 42
 
+# Or serve the web frontend (http://127.0.0.1:8000)
+quiz serve examples/sample_quiz.json
+
 # Without installing the package:
 PYTHONPATH=src python3 -m quiz_engine.cli validate examples/sample_quiz.json
 ```
 
 ## CLI reference
 
-Console script: `quiz` (five commands; thin argparse/stdlib layer per
+Console script: `quiz` (six commands; thin argparse/stdlib layer per
 [ADR-004](design/adr/ADR-004-library-plus-cli.md)).
 
 | Command | Behavior |
@@ -61,6 +66,7 @@ Console script: `quiz` (five commands; thin argparse/stdlib layer per
 | `quiz history <quiz.json>` | Lists past attempts (id, timestamp, score, verdict) |
 | `quiz export <attempt-id> --quiz <file> [--format json\|csv] [--out <path>]` | Writes an export to stdout or `--out` |
 | `quiz review <attempt-id> --quiz <file>` | Per-question given vs expected + explanation + hint |
+| `quiz serve [quiz_dir]` | Web frontend (FastAPI + htmx, local-first single process); `--host`/`--port`/`--quiz-dir` optional — see [Web frontend](#web-frontend) |
 
 ### `quiz run` flags
 
@@ -425,6 +431,66 @@ Score: 10.0 / 14.0 (71.4%)
     why:      The seven base units include the metre, second, and kilogram; the newton is derived (kg·m/s²).
 ```
 
+## Web frontend
+
+`quiz serve` runs a local-first web frontend (v2 Phase 2): one FastAPI +
+uvicorn process, server-rendered HTML with htmx for progressive
+enhancement — **no CDN, no network dependency** (htmx is vendored in
+`src/quiz_engine/web/static/`). The web tier *renders only*: every
+scoring, timing, and session decision delegates to the same library the
+CLI uses (parity rule), and session state persists via the
+[save()/load() API](#resumable-sessions-v2) after every step — refresh
+or restart the server and the run resumes exactly where it left off.
+
+```bash
+quiz serve                              # scans examples/ (default)
+quiz serve examples/sample_quiz.json    # single quiz file
+quiz serve --host 0.0.0.0 --port 9000   # custom bind
+```
+
+**Screens:** home (quiz list with Start/Resume), runner (one question at
+a time, one component per question type), review (score, per-category/
+per-section breakdowns, given-vs-expected with explanations), and
+history (past attempts across all quizzes).
+
+**Routes:** `GET /` (quiz list) · `POST /sessions` (start) ·
+`GET /sessions/{id}` (runner) · `POST /sessions/{id}/answer` ·
+`POST /sessions/{id}/finish` · `GET /sessions/{id}/review` ·
+`GET /sessions/{id}/export?format=json|csv` · `GET /history` ·
+`GET /healthz` (smoke).
+
+**Configuration** (precedence: CLI flags > env vars > defaults, per
+[`docs/infra-stack-gate.md`](docs/infra-stack-gate.md)):
+
+| Setting | Flag | Env var | Default |
+|---|---|---|---|
+| Bind host | `--host` | `QUIZ_HOST` | `127.0.0.1` |
+| Port | `--port` | `QUIZ_PORT` | `8000` |
+| Quiz dir/file | positional or `--quiz-dir` | `QUIZ_QUIZ_DIR` | `examples/` |
+
+Sessions and attempts persist beside the quiz file (`sessions/`,
+`results/` — both gitignored), consistent with the local-first storage
+decision (ADR-001).
+
+**Accessibility (WCAG 2.1 AA targets):** landmarks + skip link; every
+question is a `fieldset`/`legend` with explicit labels; fully keyboard
+operable (ordering uses move up/down buttons, never drag-only); focus
+moves to the new question on every htmx swap; the question region is
+`aria-live="polite"`; images carry alt text with a text fallback when
+missing; verdicts use icon + word, never color alone; timing expiry is
+text-based.
+
+**P1 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
+UI-01–05): sticky orientation header (quiz title + "Question n of N" +
+progress bar, updated on every htmx question swap via out-of-band
+elements); "Show hint" disclosure on the runner question (native
+`<details>`, uses the existing `hint` field — no schema change);
+"Continue where you left off" resume banner on home with progress % from
+runtime session state; earned-vs-possible CSS bars per category/section
+on review (server-rendered, no chart library); htmx review filters
+(verdict / category / difficulty) with server-side filtering — no page
+reload.
+
 ## Image handling
 
 Reference an image from any question (blueprint §5):
@@ -531,7 +597,7 @@ Other useful exports: `grade()` / `GradeResult` (single-question grading),
 
 ```
 quiz-engine/
-├── pyproject.toml / requirements.txt   # packaging; runtime dep: jsonschema
+├── pyproject.toml / requirements.txt   # packaging; runtime deps: jsonschema + web stack
 ├── design/                 # Architect-owned: blueprint.md, schema/, adr/, roadmap-v2.md
 ├── docs/operations.md      # DevOps-owned ops notes
 ├── qa/                     # QA-owned: test-plan.md, fixtures/ (response + malformed-quiz cases)
@@ -543,9 +609,10 @@ quiz-engine/
 │   ├── loader.py           # JSON import; schema + cross-field + image validation
 │   ├── graders.py          # per-type grading strategies (scoring layer)
 │   ├── scoring.py          # QuestionResult, Report, aggregation, score_attempt
-│   ├── session.py          # runner: order, timing, randomization
+│   ├── session.py          # runner: order, timing, randomization, persistence
 │   ├── export.py           # reporting layer: export + attempt persistence
-│   ├── cli.py              # thin CLI: validate/run/history/export/review
+│   ├── cli.py              # thin CLI: validate/run/history/export/review/serve
+│   ├── web/                # v2 web frontend: app.py, templates/, static/ (htmx vendored)
 │   └── schema/             # packaged copy of the JSON Schema contract
 └── tests/                  # pytest suite (unit tests per layer + schema-sync guard)
 ```
@@ -584,15 +651,16 @@ Engineer finalizes"), these decisions were made and are recorded here:
 - CLI output is plain terminal text (prettier output is a later
   enhancement, ADR-004).
 - No multi-user concurrency or cross-device sync (ADR-001 tradeoff).
-- Out of v1 scope (see `design/roadmap-v2.md`): web/GUI frontend, adaptive
-  difficulty, LMS integration, authoring GUI.
+- The web frontend is single-user and local-only (no auth/multi-user);
+  GUI/authoring tools, adaptive difficulty, and LMS integration remain
+  out of scope (see `design/roadmap-v2.md`).
 
 ## Development & testing
 
 ```bash
 pip install -r requirements-dev.txt -r requirements.txt
 ruff check .        # lint (CI gate)
-pytest             # 74 tests (CI gate)
+pytest             # 88 tests (CI gate)
 ```
 
 The test suite covers every layer, including the blueprint §9 boundary
@@ -602,7 +670,10 @@ exactly-at-boundary, fill-in-the-blank normalization, zero-weight
 questions, timing expiry modes, seeded reproducibility, and a schema-sync
 guard between the packaged copy and the design contract. Tests use an
 injectable clock (`FakeClock`) for deterministic timing assertions and
-seeded RNGs for shuffle reproducibility.
+seeded RNGs for shuffle reproducibility. Web-tier tests
+(`tests/test_web.py`) exercise the app factory over FastAPI's TestClient:
+route wiring, session persistence across a simulated restart, and all
+eight question-type components.
 
 ## Supporting documentation
 

@@ -3,3 +3,4 @@
 # then add "-r requirements.txt" to the CI install step.
 pytest==9.2.0
 ruff==0.17.8
+httpx==0.29.0  # fastapi.testclient (web frontend tests)

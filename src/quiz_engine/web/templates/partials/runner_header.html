@@ -1,0 +1,15 @@
+{# UI-01 sticky orientation header: quiz title + "Question n of N" + slim
+   progress bar. Rendered inside the page AND inside every swapped fragment
+   with hx-oob="true", so it persists and updates across htmx question
+   swaps without a page reload. Defensive defaults keep it usable in any
+   context. #}
+{% set pos = position if position is defined else 1 %}
+{% set tot = total if total is defined else 1 %}
+{% set pct = ((pos / tot) * 100) | round | int %}
+<header id="runner-header" class="runner-header" hx-oob="true" aria-label="Quiz progress">
+  <p class="runner-title">{{ quiz.title }}</p>
+  <p class="progress">Question {{ pos }} of {{ tot }}{% if timing_text is defined and timing_text %} · <span class="timing">{{ timing_text }}</span>{% endif %}</p>
+  <div class="progress-track" role="progressbar" aria-valuenow="{{ pos }}" aria-valuemin="0" aria-valuemax="{{ tot }}" aria-label="Question {{ pos }} of {{ tot }}">
+    <div class="progress-fill" style="width: {{ pct }}%"></div>
+  </div>
+</header>
