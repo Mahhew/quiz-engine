@@ -80,13 +80,13 @@
 
 ## P3 — later / conditional
 
-### UI-11 · Quiz-picker metadata cards — **P3, S–M**
+### UI-11 · Quiz-picker metadata cards — **P3, S–M — implemented**
 - **What:** Richer home cards: question count, categories, estimated time, pass threshold, last/best score (derived from `results/`).
 - **UX problem:** Home is currently bare; metadata enables informed "which quiz, when" decisions and shows progress at a glance.
 - **Schema impact:** None — derived from quiz JSON + existing attempt records.
 - **Cost/lock-in:** None.
 
-### UI-12 · Print-friendly study sheet — **P3, S**
+### UI-12 · Print-friendly study sheet — **P3, S — implemented**
 - **What:** Print CSS turning the review screen into a clean study sheet (question, your answer, correct answer, explanation).
 - **UX problem:** Offline/annotatable study without new export plumbing; complements JSON/CSV export.
 - **Schema impact:** None.
