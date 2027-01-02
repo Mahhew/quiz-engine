@@ -5,7 +5,7 @@
 **Status:** OPEN — filed against `qa/p2-verification` (base `feat/ui-p2` @ 3521de8) during P2 QA verification
 **Component:** `src/quiz_engine/web/static/keyboard.js` / `templates/base.html` (shortcut help)
 **Found by:** QA independent verification, 2027-01-02
-**GitHub:** (issue to be filed — label: `trivial`, `accessibility`)
+**GitHub:** [#14 — UI-06: Shortcut help not Esc-dismissible; missing aria-keyshortcuts hints](https://github.com/Mahhew/quiz-engine/issues/14) (labels: `trivial`, `accessibility`, `bug`)
 
 ## Summary
 

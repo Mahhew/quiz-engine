@@ -5,7 +5,7 @@
 **Status:** OPEN — filed against `qa/p2-verification` (base `feat/ui-p2` @ 3521de8) during P2 QA verification
 **Component:** `src/quiz_engine/web/static/styles.css` / `templates/base.html`
 **Found by:** QA independent verification, 2027-01-02
-**GitHub:** (issue to be filed — label: `minor`, `accessibility`)
+**GitHub:** [#13 — UI-10: Theme & comfort ignore OS prefers-color-scheme / prefers-reduced-motion defaults](https://github.com/Mahhew/quiz-engine/issues/13) (labels: `minor`, `accessibility`, `bug`)
 
 ## Summary
 

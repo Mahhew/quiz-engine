@@ -5,7 +5,7 @@
 **Status:** OPEN — filed against `qa/p2-verification` (base `feat/ui-p2` @ 3521de8) during P2 QA verification
 **Component:** `src/quiz_engine/web/templates/partials/runner_header.html` / `partials/question_region.html` (runner screen)
 **Found by:** QA independent verification, 2027-01-02
-**GitHub:** (issue to be filed — label: `minor`, `accessibility`)
+**GitHub:** [#12 — UI-07: Practice/exam feedback mode not visible in the runner](https://github.com/Mahhew/quiz-engine/issues/12) (labels: `minor`, `accessibility`, `bug`)
 
 ## Summary
 
