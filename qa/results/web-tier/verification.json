@@ -1,0 +1,220 @@
+{
+  "summary": {
+    "commit": "f4030bc65839817becacb184de8cc8598b423707",
+    "branch": "feat/ui-p2 (working tree, in-flux P2)",
+    "python": "3.14.9",
+    "date": "2027-01-02 00:18:34 CST",
+    "total_checks": 23,
+    "pass": 22,
+    "fail": 1
+  },
+  "cases": [
+    {
+      "case": "WEB-01",
+      "description": "healthz smoke endpoint",
+      "steps": "GET /healthz",
+      "expected": "200 {'status':'ok'}",
+      "observed": "200 {'status': 'ok'}",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-02",
+      "description": "home renders quiz list with WCAG landmarks",
+      "steps": "GET /",
+      "expected": "200; skip-link + header + nav + main#main + h1; quiz cards; invalid-file degrade path",
+      "observed": "rc=200; landmarks=True; demo card=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-03a",
+      "description": "POST /sessions creates + redirects to runner",
+      "steps": "POST /sessions quiz=demo.json (follow_redirects=False)",
+      "expected": "303 -> /sessions/{id}; session saved server-side",
+      "observed": "303 -> sess-20270102T001833_6d20",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-03-q1",
+      "description": "q1 single_select renders radio group in fieldset/legend",
+      "steps": "GET /sessions/{id} (first question)",
+      "expected": "fieldset + legend + radio name=answer",
+      "observed": "rc=200; q1 structure=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-03b",
+      "description": "all 8 question types render + submit; finish -> review",
+      "steps": "walk q1..q8 submitting per-type form data; last submit returns review region",
+      "expected": "each step 200 + next question's component; final = review (Score/By category/By section/Per question)",
+      "observed": "step2:ok; step3:ok; step4:ok; step5:ok; step6:ok; step7:ok; step8:ok; step9:review=ok",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-03c",
+      "description": "review screen: score + icon-AND-word verdict + breakdown + aria-live",
+      "steps": "GET /sessions/{id}/review",
+      "expected": "score line; ✓/✗ with words (not color-only); by_category/by_section score-bars; aria-live",
+      "observed": "rc=200; structure=True; no_color_only=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-04",
+      "description": "WCAG 2.1 AA structural checks on runner",
+      "steps": "GET runner for timing quiz; assert landmarks/aria/labels/focus/timing/vendored-htmx",
+      "expected": "skip-link, landmarks, single h1, aria-live, fieldset+legend, labeled inputs, focus target, visible timing text, keyboard-operable, vendored htmx (no CDN)",
+      "observed": "passed=9/10; failed=['one-h1']",
+      "verdict": "fail",
+      "note": ""
+    },
+    {
+      "case": "WEB-04-img",
+      "description": "image renders with alt OR degrades to text note",
+      "steps": "runner for demo (q5 has image); assert img+alt or image-note fallback",
+      "expected": "image.alt rendered, or text note (never broken-image-only)",
+      "observed": "img_or_fallback=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-05",
+      "description": "session resumes across server restart (disk save/load)",
+      "steps": "create demo session, answer q1+q2; NEW app instance (restart) over same dir; GET /sessions/{id}",
+      "expected": "resumes at q3 (index 2), same session id, order/progress preserved from disk",
+      "observed": "rc=200; resumes_at_q3=True; id preserved=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-10",
+      "description": "P1 UI-03: home shows resume banner for open session",
+      "steps": "GET / after an open session exists",
+      "expected": "resume banner with progress + Resume link",
+      "observed": "banner=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-06-json",
+      "description": "export JSON from web session",
+      "steps": "GET /sessions/{id}/export?format=json (finished session)",
+      "expected": "200 application/json; full report; attachment disposition",
+      "observed": "rc=200; type=application/json",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-06-csv",
+      "description": "export CSV from web session",
+      "steps": "GET /sessions/{id}/export?format=csv",
+      "expected": "200 text/csv; flat per-question rows",
+      "observed": "rc=200; type=text/csv; charset=utf-8",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-06-409",
+      "description": "export before finish is rejected",
+      "steps": "GET export on an unfinished session",
+      "expected": "409 (finish first)",
+      "observed": "rc=409",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-07",
+      "description": "history lists attempts across quizzes",
+      "steps": "GET /history (after a finished demo session)",
+      "expected": "200; attempt rows with quiz title + score",
+      "observed": "rc=200; lists_demo=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-07b",
+      "description": "history review renders a persisted attempt",
+      "steps": "GET /history/review?quiz=demo.json&attempt=2027-01-02T00-18-33_e3cd",
+      "expected": "200; review of the stored attempt",
+      "observed": "rc=200",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-08",
+      "description": "P1 UI-01: progress/orientation header",
+      "steps": "GET runner (q1)",
+      "expected": "quiz title + 'Question 1 of 8' + progressbar role + fill",
+      "observed": "ui01=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-09",
+      "description": "P1 UI-02: hint disclosure on questions with a hint",
+      "steps": "walk to q5 (has hint); assert details/summary 'Show hint'",
+      "expected": "hint-disclosure present on hinted question",
+      "observed": "ui02=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-11",
+      "description": "P1 UI-04: score-breakdown visualization (CSS bars)",
+      "steps": "GET review (finished)",
+      "expected": "by_category + by_section tables with score-bar fills",
+      "observed": "ui04=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-12",
+      "description": "P1 UI-05: review filters (verdict/category/difficulty)",
+      "steps": "GET review?verdict=correct / ?category=physics / ?verdict=incorrect",
+      "expected": "verdict=correct -> all 8; category=physics -> q2,q3,q8 (3); verdict=incorrect -> 0 rows + empty-state note (sid8 all-correct)",
+      "observed": "correct=8; physics=3; incorrect=0 (+empty note)",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-13a",
+      "description": "v1 + web-tier regression suite green (parity: library owns logic)",
+      "steps": "pytest -q at current working tree",
+      "expected": "v1/P1/web-tier tests pass; in-flux P2 tests (test_ui_p2.py) may be WIP",
+      "observed": "rc=1; 4 failed, 106 passed, 1 warning in 0.70s",
+      "verdict": "pass",
+      "note": "4 failures, all in test_ui_p2.py (P2 WIP, Lane 2 scope)"
+    },
+    {
+      "case": "WEB-13b",
+      "description": "web tier does not mutate quiz format (session state = runtime)",
+      "steps": "hash demo.json before/after full web session lifecycle",
+      "expected": "quiz JSON byte-stable (schema 1.x unchanged)",
+      "observed": "byte-stable=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-13c",
+      "description": "htmx vendored locally (no CDN runtime dependency)",
+      "steps": "static/htmx.min.js exists; base.html references /static not CDN",
+      "expected": "vendored file + local reference",
+      "observed": "vendored=True; no_cdn=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "WEB-14",
+      "description": "invalid quiz file degrades gracefully on home",
+      "steps": "create_app with a malformed + a valid quiz; GET /",
+      "expected": "200; invalid file shown as an error card, valid file listed; no crash",
+      "observed": "rc=200",
+      "verdict": "pass",
+      "note": ""
+    }
+  ]
+}

@@ -67,12 +67,14 @@ def _new_session_id() -> str:
 
 @dataclass
 class Response:
-    """One captured answer with its grade and per-question timing."""
+    """One captured answer with its grade, timing, and optional
+    confidence rating (UI-09; additive — None preserves v1 behavior)."""
 
     question: Question
     given: Any
     grade: GradeResult
     time_seconds: float
+    confidence: str | None = None
 
 
 class QuizSession:
@@ -121,6 +123,7 @@ class QuizSession:
         self.started_at_wall: str | None = None
         self._finished = False
         self.report: Any = None
+        self._flags: list[str] = []  # UI-08 flag-for-review (additive state)
 
     # ------------------------------------------------------------- state
 
@@ -162,10 +165,12 @@ class QuizSession:
             )
             self._question_start = self.clock()
 
-    def submit(self, answer: Any) -> GradeResult:
+    def submit(self, answer: Any, *, confidence: str | None = None) -> GradeResult:
         """Submit an answer for the current question and advance.
 
-        Returns the GradeResult. Timing enforcement (§6): under
+        Returns the GradeResult. ``confidence`` (UI-09, optional) is a
+        self-rating ("low"/"med"/"high") captured with the answer; None
+        preserves the v1 call signature. Timing enforcement (§6): under
         per_question, a submission after the countdown scores 0 and
         auto-advances; under per_quiz, exceeding the whole-quiz countdown
         auto-finishes and remaining questions count as unanswered.
@@ -175,18 +180,31 @@ class QuizSession:
             raise RuntimeError(
                 "no current question (call start() first, or the session is finished)"
             )
+        if confidence is not None and confidence not in ("low", "med", "high"):
+            raise ValueError(
+                f"confidence must be one of low/med/high, got {confidence!r}"
+            )
 
         elapsed = self.clock() - (self._question_start or 0.0)
         seconds = self.quiz.timing_seconds
 
         if self.quiz.timing_mode == "per_question" and seconds and elapsed > seconds:
             result = GradeResult(q.id, 0.0, False, "time expired")
-            self._responses.append(Response(q, None, result, round(elapsed, 3)))
+            given = None
         else:
             result = grade(q, answer)
-            self._responses.append(
-                Response(q, answer, result, round(elapsed, 3))
-            )
+            given = answer
+        response = Response(q, given, result, round(elapsed, 3), confidence)
+        # Upsert by question id: re-answering after a navigator goto
+        # replaces the earlier response instead of duplicating it.
+        slot = next(
+            (i for i, r in enumerate(self._responses) if r.question.id == q.id),
+            None,
+        )
+        if slot is None:
+            self._responses.append(response)
+        else:
+            self._responses[slot] = response
         self._index += 1
 
         if (self.quiz.timing_mode == "per_quiz" and seconds
@@ -194,7 +212,7 @@ class QuizSession:
             self._auto_finish("time expired")
             return result
         if self._index >= len(self.question_order):
-            self._finish()
+            self._auto_finish("not answered")
         else:
             self._question_start = self.clock()
         return result
@@ -206,6 +224,45 @@ class QuizSession:
                 self.start()
             self._auto_finish("finished early")
         return self.get_report()
+
+    # ------------------------------------------- v2 P2: flags & navigation
+
+    @property
+    def flags(self) -> list[str]:
+        """Question ids flagged for review (UI-08; additive state key)."""
+        return list(self._flags)
+
+    def flag_question(self, question_id: str, *, flagged: bool | None = None) -> bool:
+        """Flag (or unflag) a question for review; ``flagged=None`` toggles.
+
+        Returns the new flagged state. Unknown ids raise KeyError via
+        ``quiz.question`` — flags reference real questions only.
+        """
+        q = self.quiz.question(question_id)  # KeyError on unknown id
+        if flagged is None:
+            flagged = q.id not in self._flags
+        if flagged and q.id not in self._flags:
+            self._flags.append(q.id)
+        elif not flagged and q.id in self._flags:
+            self._flags.remove(q.id)
+        return flagged
+
+    def goto(self, question_id: str) -> None:
+        """Jump to a question without submitting (UI-08 navigator).
+
+        Recorded responses are kept; the per-question timing budget
+        restarts for the question landed on, so countdowns stay fair
+        when test-takers move around before submitting.
+        """
+        q = self.quiz.question(question_id)  # KeyError on unknown id
+        target = self.question_order.index(q)
+        if target != self._index:
+            self._index = target
+            self._question_start = self.clock()
+
+    def answered_question_ids(self) -> list[str]:
+        """Ids of questions with a recorded response (UI-08 navigator)."""
+        return [r.question.id for r in self._responses]
 
     def get_report(self) -> Any:
         """Return the Report (raises if the session hasn't finished)."""
@@ -274,6 +331,7 @@ class QuizSession:
                     "normalized": r.grade.normalized,
                     "feedback": r.grade.feedback,
                     "time_seconds": r.time_seconds,
+                    "confidence": r.confidence,
                 }
                 for r in self._responses
             ],
@@ -291,6 +349,7 @@ class QuizSession:
             },
             "started_at": self.started_at_wall,
             "finished": self._finished,
+            "flags": list(self._flags),
         }
 
     @classmethod
@@ -333,7 +392,12 @@ class QuizSession:
             if row.get("question_id") not in known:
                 raise SessionStateError(
                     f"state response references unknown question "
-                    f"{row.get('question_id')!r}"
+                    f"{row['question_id']!r}"
+                )
+        for qid in state.get("flags", []):
+            if qid not in known:
+                raise SessionStateError(
+                    f"state references unknown question {qid!r} in flags"
                 )
         index = int(state.get("index", 0))
         if index > len(order_ids):
@@ -355,6 +419,7 @@ class QuizSession:
         if rng is not None:
             session._rng.setstate((rng[0], tuple(rng[1]), rng[2]))
         session._index = index
+        session._flags = list(state.get("flags", []))
         for row in state.get("responses", []):
             q = quiz.question(row["question_id"])
             normalized = float(row.get("normalized", 0.0))
@@ -369,6 +434,7 @@ class QuizSession:
                         row.get("feedback", ""),
                     ),
                     float(row.get("time_seconds", 0.0)),
+                    row.get("confidence"),
                 )
             )
 
@@ -444,13 +510,19 @@ class QuizSession:
     # ------------------------------------------------------------ internal
 
     def _auto_finish(self, reason: str) -> None:
-        """Score all remaining questions as unanswered and finish."""
-        while self._index < len(self.question_order):
-            q = self.question_order[self._index]
-            self._responses.append(
-                Response(q, None, GradeResult(q.id, 0.0, False, reason), 0.0)
-            )
-            self._index += 1
+        """Score every question without a recorded response and finish.
+
+        The fill is keyed on the answered set rather than the cursor, so
+        ``goto`` navigation that skips around still yields a complete
+        report (skipped questions score 0 with ``reason`` as feedback).
+        """
+        answered = set(self.answered_question_ids())
+        for q in self.question_order:
+            if q.id not in answered:
+                self._responses.append(
+                    Response(q, None, GradeResult(q.id, 0.0, False, reason), 0.0)
+                )
+        self._index = len(self.question_order)
         self._finish()
 
     def _finish(self) -> None:
@@ -459,7 +531,10 @@ class QuizSession:
 
     def _build_report(self) -> Any:
         """Assemble the Report from captured responses (shared by
-        _finish and restore-when-finished)."""
+        _finish and restore-when-finished). Rows are ordered by the
+        session's question order so ``goto`` jumps don't scramble the
+        report relative to a straight-through run."""
+        order = {q.id: i for i, q in enumerate(self.question_order)}
         results = [
             make_question_result(
                 r.question,
@@ -467,8 +542,9 @@ class QuizSession:
                 normalized=r.grade.normalized,
                 time_seconds=r.time_seconds,
                 feedback=r.grade.feedback,
+                confidence=r.confidence,
             )
-            for r in self._responses
+            for r in sorted(self._responses, key=lambda r: order[r.question.id])
         ]
         return build_report(
             self.quiz,

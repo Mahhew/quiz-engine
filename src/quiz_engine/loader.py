@@ -206,6 +206,8 @@ def _build_quiz(data: dict[str, Any], source_path: Path) -> Quiz:
         timing_mode=timing.get("mode", "none"),
         timing_seconds=timing.get("seconds"),
         on_missing_image=settings.get("on_missing_image", "warn"),
+        feedback_mode=settings.get("feedback_mode", "end"),
+        confidence=bool(settings.get("confidence", False)),
         source_path=source_path,
     )
 

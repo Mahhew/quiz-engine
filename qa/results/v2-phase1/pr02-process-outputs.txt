@@ -1,0 +1,120 @@
+# PR-02 restart proof — process A (persist mid-quiz) and process B (resume from disk) stdout, two separate OS processes.
+# commit b6e640e987a76b7a86424cede4348689367f6cad
+# 2026-12-31 15:07:24 CST
+
+## Process A (create, answer ac1+ac2, save, exit 0)
+{
+  "event": "process-A-persist",
+  "session_id": "qa-pr02",
+  "session_path": "/home/mahhew/projects/quiz-engine/qa/fixtures/sessions/qa-pr02.json",
+  "state_sha256": "8c30ea0c6d007da8163193589f7d98966581d6041801d21a4b9c8362ba029f4f",
+  "index_at_save": 2,
+  "order_at_save": [
+    "ac1",
+    "ac2",
+    "ac3",
+    "ac4"
+  ]
+}
+
+## Process B (load from sessions/, resume at ac3, finish)
+{
+  "event": "process-B-resume",
+  "file_sha256": "8c30ea0c6d007da8163193589f7d98966581d6041801d21a4b9c8362ba029f4f",
+  "session_id": "qa-pr02",
+  "resumed_index": 2,
+  "resumed_question_order": [
+    "ac1",
+    "ac2",
+    "ac3",
+    "ac4"
+  ],
+  "report": {
+    "attempt_id": "2026-12-31T15-07-24_e6dc",
+    "quiz_id": "edge-all-correct",
+    "started_at": "2026-12-31T15:07:24-06:00",
+    "finished_at": "2026-12-31T15:07:24-06:00",
+    "seed": 42,
+    "total": {
+      "earned": 5.0,
+      "possible": 5.0,
+      "percent": 100.0,
+      "passed": true
+    },
+    "by_category": {
+      "fixture": {
+        "earned": 5.0,
+        "possible": 5.0,
+        "percent": 100.0
+      }
+    },
+    "by_section": {
+      "Unsectioned": {
+        "earned": 5.0,
+        "possible": 5.0,
+        "percent": 100.0
+      }
+    },
+    "questions": [
+      {
+        "id": "ac1",
+        "type": "true_false",
+        "category": "fixture",
+        "section": "Unsectioned",
+        "difficulty": "",
+        "given": true,
+        "expected": "true",
+        "earned": 1.0,
+        "possible": 1.0,
+        "time_seconds": 0.0,
+        "correct": true,
+        "feedback": ""
+      },
+      {
+        "id": "ac2",
+        "type": "single_select",
+        "category": "fixture",
+        "section": "Unsectioned",
+        "difficulty": "",
+        "given": "B",
+        "expected": "B",
+        "earned": 1.0,
+        "possible": 1.0,
+        "time_seconds": 5.0,
+        "correct": true,
+        "feedback": ""
+      },
+      {
+        "id": "ac3",
+        "type": "fill_in_the_blank",
+        "category": "fixture",
+        "section": "Unsectioned",
+        "difficulty": "",
+        "given": [
+          "Alpha",
+          "beta"
+        ],
+        "expected": "Alpha | beta / Beta",
+        "earned": 2.0,
+        "possible": 2.0,
+        "time_seconds": 5.0,
+        "correct": true,
+        "feedback": ""
+      },
+      {
+        "id": "ac4",
+        "type": "numeric",
+        "category": "fixture",
+        "section": "Unsectioned",
+        "difficulty": "",
+        "given": 42,
+        "expected": "42.0",
+        "earned": 1.0,
+        "possible": 1.0,
+        "time_seconds": 5.0,
+        "correct": true,
+        "feedback": ""
+      }
+    ]
+  }
+}

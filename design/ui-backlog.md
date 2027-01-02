@@ -5,6 +5,8 @@
 | **Purpose** | Continuous UI ideation stream (standing mandate): candidate UI elements, ideas, and planned features for the quiz experience. Living doc — new ideas are appended and re-prioritized as the product evolves. |
 | **Owner** | Architect |
 | **Status** | Active — batch 1 (UI-01…UI-12) drafted 2026-12-31; batch 3 (UI-21…UI-32) drafted 2027-01-02; batch 2 (UI-13…UI-20) in flight as PR #4 |
+
+| **Status** | Active — batch 1 (UI-01…UI-12) + batch 2 (UI-13…UI-20) drafted |
 | **Grounding** | Current stack: FastAPI + htmx, server-rendered, WCAG 2.1 AA, local-first (single `quiz serve` process, plain JSON on disk). Screens: home / runner / review / history. 8 question types. |
 | **Schema rules** | Every idea's schema impact is checked against `design/schema-evolution-policy.md` (additive 1.x rules; session-state keys evolve the same way). |
 
@@ -58,33 +60,51 @@
 - **Schema impact:** None.
 - **Cost/lock-in:** None (extends the vendored JS layer from UI-06).
 
+### UI-13 · Onboarding & empty states — **P1, S**
+- **What:** First-run guidance and graceful empty states: a "no quizzes found yet" prompt with a hint to add JSON, plus a lightweight first-session checklist (start → answer → review).
+- **UX problem:** New users landing on an empty home don't know what Quiz Engine does or how to begin; empty states prevent dead-end confusion.
+- **Schema impact:** None — presentation + derived state only.
+- **Cost/lock-in:** None.
+
+### UI-14 · Pre-submit answer preview — **P1, S**
+- **What:** A "review all answers before submitting" confirmation step listing each question with its answer (and blank/flag state), with jump-to-question links.
+- **UX problem:** Linear flow can end in an accidental or incomplete submission; a preview prevents regret and encourages checking work.
+- **Schema impact:** None — composes existing session state.
+- **Cost/lock-in:** None.
+
+### UI-15 · Inline answer validation — **P1, S**
+- **What:** Live format checks before submit: numeric fields parse as numbers, fill-in-the-blank shows the right number of inputs, required selection made; inline error messaging.
+- **UX problem:** Invalid submissions (non-numeric, missing selection) waste attempts and frustrate; catching them at input time reduces friction.
+- **Schema impact:** None — client-side validation over existing fields.
+- **Cost/lock-in:** None.
+
 ## P2 — valuable, moderate effort
 
-### UI-06 · Keyboard shortcut layer — **P2, S–M**
+### UI-06 · Keyboard shortcut layer — **P2, S–M — implemented**
 - **What:** Number keys select options, Enter submits/advances, arrows reorder (ordering type); visible shortcut help (`?`). Small vendored vanilla JS — complements, never replaces, keyboard accessibility.
 - **UX problem:** Power users want speed; mouse-only interaction slows repeated quiz-taking.
 - **Schema impact:** None.
 - **Cost/lock-in:** None (vendored JS, no CDN).
 
-### UI-07 · Practice mode (instant feedback) — **P2, M**
+### UI-07 · Practice mode (instant feedback) — **P2, M — implemented**
 - **What:** Optional per-question feedback toggle: `immediate` (grade + explanation after each answer) vs `end` (current behavior).
 - **UX problem:** v1 gives feedback only at the end; practice sessions benefit from immediate correction, exam mode stays assessment-clean.
 - **Schema impact:** Additive optional settings key (e.g., `settings.feedback_mode`: `end` | `immediate`, default `end` preserves v1) — fits additive 1.x rule 3.
 - **Cost/lock-in:** None.
 
-### UI-08 · Flag-for-review + question navigator — **P2, M**
+### UI-08 · Flag-for-review + question navigator — **P2, M — implemented**
 - **What:** Flag a question to revisit; a navigator (answered / unanswered / flagged) allows jumping before final submit.
 - **UX problem:** The linear single-pass flow forces early commitment; non-linear test-taking reduces anxiety and improves coverage.
 - **Schema impact:** Additive session-state keys (flagged set, navigator state) — runtime data; quiz format untouched (additive session-state rule).
 - **Cost/lock-in:** None.
 
-### UI-09 · Optional confidence rating — **P2, M**
+### UI-09 · Optional confidence rating — **P2, M — implemented**
 - **What:** After answering, an optional low/med/high confidence pick per question; surfaced in review; feeds future calibration analysis.
 - **UX problem:** No metacognitive layer — pairing self-assessment with correctness is the richest signal for study prioritization and later item analysis.
 - **Schema impact:** Additive — optional response-level field (session state) + optional settings key to enable (`settings.confidence`, default off preserves v1).
 - **Cost/lock-in:** None.
 
-### UI-10 · Theme & comfort settings — **P2, S–M**
+### UI-10 · Theme & comfort settings — **P2, S–M — implemented**
 - **What:** Dark-mode toggle + text-size + reduced-motion controls; client-side preference (cookie), server-rendered CSS variants.
 - **UX problem:** Comfort across environments/lighting; personalization is part of inclusive design beyond baseline WCAG.
 - **Schema impact:** None — runtime preference, not quiz format.
@@ -136,6 +156,29 @@
 - **What:** Per-session option to shuffle question order and/or option order (single/multi select, matching, ordering), chosen at session start; the shuffle seed persists in session state so resume reproduces the same order.
 - **UX problem:** Fixed order invites position memorization ("the answer is always B"); randomization supports recall-based practice on retakes.
 - **Schema impact:** Additive session-start key + shuffled order as additive session-state keys (policy rules 3–4); quiz JSON untouched.
+
+### UI-16 · Streak & consistency dashboard — **P2, S–M**
+- **What:** Local-first streaks and daily activity summary derived from `results/` attempt timestamps (current streak, best streak, quizzes taken this week).
+- **UX problem:** Motivation and habit formation — visible consistency encourages regular practice without any cloud tracking.
+- **Schema impact:** None — derived from existing attempt records.
+- **Cost/lock-in:** None.
+
+### UI-17 · Question palette grid — **P2, S–M**
+- **What:** A compact grid of all questions color/shape-coded by status (current / answered / flagged / unanswered) with jump-to-question; complements the UI-08 navigator with an at-a-glance overview.
+- **UX problem:** Non-linear test-takers want a spatial overview of coverage and remaining work, not just a linear list.
+- **Schema impact:** Additive session-state keys (derived status; no new required fields) — runtime data, quiz format untouched.
+- **Cost/lock-in:** None.
+
+### UI-18 · Difficulty & category chips — **P2, S**
+- **What:** Difficulty badges (easy/medium/hard) and category/tag chips shown on runner questions and home cards.
+- **UX problem:** Test-takers can't calibrate effort or browse by topic; surfacing existing metadata aids pacing and selection.
+- **Schema impact:** None — `difficulty`, `category`, `tags` already exist in 1.x.
+- **Cost/lock-in:** None.
+
+### UI-19 · Post-quiz next-actions panel — **P2, S**
+- **What:** After review, a panel of next actions: retake, review-mistakes-only, export (JSON/CSV), pick another quiz.
+- **UX problem:** The review screen is currently a dead end; explicit next actions drive the practice loop and reduce drop-off.
+- **Schema impact:** None — links to existing routes/exports.
 - **Cost/lock-in:** None.
 
 ## P3 — later / conditional
@@ -163,6 +206,12 @@
 - **UX problem:** Mistakes are reviewed once then forgotten; a durable notebook turns repeated misses into a targeted study list without cloud tracking.
 - **Schema impact:** None to quiz format — a new local persistence file (runtime data alongside `results/`/`sessions/`); policy headline rule: persistence is runtime data.
 - **Cost/lock-in:** None (plain JSON on disk, per ADR-001 local-first).
+
+### UI-20 · Section-aware navigation — **P3, S–M**
+- **What:** When a quiz uses `section`, group the navigator/progress by section (e.g., "Basics 2/3"), respecting the author's structure.
+- **UX problem:** Large multi-section quizzes feel monolithic; section grouping gives structural orientation.
+- **Schema impact:** None — `section` already exists in 1.x.
+- **Cost/lock-in:** None.
 
 ---
 
