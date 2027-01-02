@@ -4,6 +4,8 @@
 |---|---|
 | **Purpose** | Continuous UI ideation stream (standing mandate): candidate UI elements, ideas, and planned features for the quiz experience. Living doc — new ideas are appended and re-prioritized as the product evolves. |
 | **Owner** | Architect |
+| **Status** | Active — batch 1 (UI-01…UI-12) drafted 2026-12-31; batch 3 (UI-21…UI-32) drafted 2027-01-02; batch 2 (UI-13…UI-20) in flight as PR #4 |
+
 | **Status** | Active — batch 1 (UI-01…UI-12) + batch 2 (UI-13…UI-20) drafted |
 | **Grounding** | Current stack: FastAPI + htmx, server-rendered, WCAG 2.1 AA, local-first (single `quiz serve` process, plain JSON on disk). Screens: home / runner / review / history. 8 question types. |
 | **Schema rules** | Every idea's schema impact is checked against `design/schema-evolution-policy.md` (additive 1.x rules; session-state keys evolve the same way). |
@@ -45,6 +47,18 @@
 - **UX problem:** Reviewing every question is wasteful; learners want to focus on weak areas first.
 - **Schema impact:** None — uses existing report + question metadata.
 - **Cost/lock-in:** None.
+
+### UI-29 · Live-region feedback announcements — **P1, S — proposed**
+- **What:** In practice mode (UI-07), announce correctness and explanation availability via an `aria-live="polite"` region; also announce flag/navigator state changes (UI-08) and question-swap focus moves.
+- **UX problem:** Instant feedback is visual-first; screen-reader and switch users miss the core practice loop without programmatic announcements — lifts UI-07 from WCAG-adequate to WCAG-excellent.
+- **Schema impact:** None — presentation/behavior only; no new fields.
+- **Cost/lock-in:** None (native ARIA; no assistive-tech vendor).
+
+### UI-30 · Review-screen keyboard navigation — **P1, S — proposed**
+- **What:** Extend the UI-06 shortcut layer beyond the runner: arrows/j-k move between review questions, filter keys cycle the UI-05 filters, Enter opens the focused question's detail; reuse the existing visible shortcut help.
+- **UX problem:** Review is where study time concentrates but is currently mouse-only; keyboard parity speeds long review sessions and matches runner ergonomics.
+- **Schema impact:** None.
+- **Cost/lock-in:** None (extends the vendored JS layer from UI-06).
 
 ### UI-13 · Onboarding & empty states — **P1, S**
 - **What:** First-run guidance and graceful empty states: a "no quizzes found yet" prompt with a hint to add JSON, plus a lightweight first-session checklist (start → answer → review).
@@ -96,6 +110,53 @@
 - **Schema impact:** None — runtime preference, not quiz format.
 - **Cost/lock-in:** None (system fonts, inline SVG icons — no web-font/CDN dependencies).
 
+### UI-21 · Pacing timer options — **P2, M — proposed**
+- **What:** Optional timing modes chosen at session start — none / per-question countdown / whole-quiz budget — with a visible timing chip in the runner and auto-submit on per-question timeout; complements exam mode (UI-07's `end` feedback).
+- **UX problem:** Without pacing signals learners rush or linger; light time pressure mirrors real assessment conditions and improves time management.
+- **Schema impact:** Additive optional settings key (e.g., `settings.timing`: `none` | `per_question` | `whole_quiz`, default `none` preserves v1 — policy rule 3); timer state as additive session-state keys (rule 4). Quiz format untouched.
+- **Cost/lock-in:** None (server-rendered + small vendored JS countdown; no CDN).
+
+### UI-22 · Focus mode — **P2, S–M — proposed**
+- **What:** One-key distraction-free runner (runner toggle + shortcut, building on the UI-06 layer): hide chrome, center the question, optional dimmed background; preference persisted in the same cookie as UI-10 themes.
+- **UX problem:** Long sessions suffer visual clutter and peripheral distraction; focus mode reduces extraneous load for deep practice blocks.
+- **Schema impact:** None — runtime/UI preference (cookie), not quiz format.
+- **Cost/lock-in:** None (CSS only; respects UI-10 reduced-motion).
+
+### UI-23 · Per-question notes (scratchpad) — **P2, M — proposed**
+- **What:** A collapsible note field per runner question for keywords, eliminated options, or mnemonics; notes travel with the session and surface in review beside the answer. Complements UI-08: flag = revisit later, note = remember now.
+- **UX problem:** Transient reasoning is lost between questions; in-session externalization improves recall and makes review richer.
+- **Schema impact:** Additive session-state key (notes map keyed by question id — policy rule 4) — runtime data, quiz format untouched.
+- **Cost/lock-in:** None.
+
+### UI-24 · Calibration insight panel — **P2, M — proposed**
+- **What:** Review-screen panel shown when UI-09 confidence is on: a compact confidence × correctness matrix (highlighting "high confidence & wrong") plus a one-line takeaway (e.g., "overconfident on ordering"); server-rendered grid, no chart library.
+- **UX problem:** Confidence data is collected but not interpreted; surfacing mis-calibration tells learners directly where to recalibrate guessing vs knowing.
+- **Schema impact:** None — derived from the existing report + UI-09's response-level confidence field.
+- **Cost/lock-in:** None.
+
+### UI-25 · Mistake drill launcher — **P2, S–M — proposed**
+- **What:** A "Drill missed questions" action on review and in the UI-19 next-actions panel: starts a new session scoped to missed/unanswered questions only (optionally with UI-32 shuffling); the progress header reflects drill length.
+- **UX problem:** The highest-value follow-up after review — retrying mistakes — currently means re-taking the whole quiz; a scoped drill tightens the practice loop.
+- **Schema impact:** Additive optional session-state keys (drill source/subset — policy rule 4) — runtime data; reuses existing grading, quiz format untouched.
+- **Cost/lock-in:** None.
+
+### UI-26 · Score trend on history — **P2, S–M — proposed**
+- **What:** History-screen enhancement: a small per-quiz trend strip (last N attempts as CSS/SVG dots or bars) with a delta vs the previous attempt. Complements UI-11 metadata cards (last/best score) with direction of travel.
+- **UX problem:** Single last/best scores hide trajectory; visible improvement or plateau sustains motivation and flags when re-study is needed.
+- **Schema impact:** None — derived from existing `results/` attempt records.
+- **Cost/lock-in:** None (server-rendered CSS/SVG; no chart library).
+
+### UI-31 · Progressive answer reveal (practice mode) — **P2, S–M — proposed**
+- **What:** Two-stage instant feedback: correctness first (+ partial credit where applicable), then a "Show explanation" disclosure reusing the UI-02 hint pattern; an optional setting reveals everything at once.
+- **UX problem:** Full explanations on answer dump detail before the learner commits to reasoning; staged reveal encourages self-explanation before correction.
+- **Schema impact:** Additive optional settings key (e.g., `settings.feedback_reveal`: `staged` | `full`; absent preserves UI-07's current behavior — policy rule 3).
+- **Cost/lock-in:** None.
+
+### UI-32 · Answer-order randomization toggle — **P2, M — proposed**
+- **What:** Per-session option to shuffle question order and/or option order (single/multi select, matching, ordering), chosen at session start; the shuffle seed persists in session state so resume reproduces the same order.
+- **UX problem:** Fixed order invites position memorization ("the answer is always B"); randomization supports recall-based practice on retakes.
+- **Schema impact:** Additive session-start key + shuffled order as additive session-state keys (policy rules 3–4); quiz JSON untouched.
+
 ### UI-16 · Streak & consistency dashboard — **P2, S–M**
 - **What:** Local-first streaks and daily activity summary derived from `results/` attempt timestamps (current streak, best streak, quizzes taken this week).
 - **UX problem:** Motivation and habit formation — visible consistency encourages regular practice without any cloud tracking.
@@ -134,6 +195,18 @@
 - **Schema impact:** None.
 - **Cost/lock-in:** None.
 
+### UI-27 · Personal-best celebration — **P3, S — proposed**
+- **What:** A subtle review-screen flourish when an attempt beats the previous best for that quiz: "New best!" chip + gentle animation gated behind UI-10 reduced-motion; derives from `results/`.
+- **UX problem:** Improvement goes unnoticed; small recognition moments reinforce the practice loop (complements UI-16 streaks and UI-19 next actions).
+- **Schema impact:** None — derived from existing attempt records.
+- **Cost/lock-in:** None (CSS only).
+
+### UI-28 · Mistake notebook — **P3, M — proposed**
+- **What:** A persistent local collection of missed questions across sessions: auto-add on miss, optional per-entry annotation, filter by category/difficulty, print/export hook complementing UI-12's study sheet.
+- **UX problem:** Mistakes are reviewed once then forgotten; a durable notebook turns repeated misses into a targeted study list without cloud tracking.
+- **Schema impact:** None to quiz format — a new local persistence file (runtime data alongside `results/`/`sessions/`); policy headline rule: persistence is runtime data.
+- **Cost/lock-in:** None (plain JSON on disk, per ADR-001 local-first).
+
 ### UI-20 · Section-aware navigation — **P3, S–M**
 - **What:** When a quiz uses `section`, group the navigator/progress by section (e.g., "Basics 2/3"), respecting the author's structure.
 - **UX problem:** Large multi-section quizzes feel monolithic; section grouping gives structural orientation.
@@ -150,4 +223,4 @@
 
 ## Process note (living doc)
 
-New ideas are appended with the next UI-nn ID, checked against `schema-evolution-policy.md` (additive 1.x), scoped S/M/L, and re-prioritized in place. Drafts are committed on the working branch; PM sweeps to main at merge time. No PM approval needed to draft; batches are reported as short summaries.
+New ideas are appended with the next UI-nn ID, checked against `schema-evolution-policy.md` (additive 1.x), scoped S/M/L, and re-prioritized in place. Drafts are committed on the working branch; PM sweeps to main at merge time. No PM approval needed to draft; batches are reported as short summaries. Batch 3 (UI-21…UI-32) builds directly on the just-implemented P2 layer (shortcuts, practice mode, flags/navigator, confidence, themes) and the open P3 items UI-11/UI-12; its IDs deliberately continue past batch 2's range (UI-13…UI-20, PR #4 in flight) so the two in-flight branches merge without ID collisions.
