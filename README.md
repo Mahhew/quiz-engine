@@ -487,7 +487,10 @@ operable (ordering uses move up/down buttons, never drag-only); focus
 moves to the new question on every htmx swap; the question region is
 `aria-live="polite"`; images carry alt text with a text fallback when
 missing; verdicts use icon + word, never color alone; timing expiry is
-text-based.
+text-based; the runner page carries a page-level `h1` (quiz title), the
+active feedback mode is surfaced in the orientation header, and the
+shortcut help is Esc-dismissible with `aria-keyshortcuts` on the trigger
+and shortcut elements.
 
 **P1 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
 UI-01–05): sticky orientation header (quiz title + "Question n of N" +
@@ -502,18 +505,20 @@ reload.
 
 **P2 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
 UI-06–10): keyboard shortcut layer (vendored `keyboard.js` — number keys
-select options, Enter submits/advances, arrows reorder; visible `?` help;
-complements, never replaces, native keyboard access); practice mode via
-additive `settings.feedback_mode` (`end` default preserves v1;
-`immediate` re-displays the question with your answer vs expected,
-grade + explanation, before continuing);
+select options, Enter submits/advances, arrows reorder; visible `?` help, Esc-dismissible and exposing
+`aria-keyshortcuts`; complements, never replaces, native keyboard
+access); practice mode via additive `settings.feedback_mode` (`end`
+default preserves v1; `immediate` re-displays the question with your
+answer vs expected, grade + explanation, before continuing; the active
+mode is surfaced in the orientation header);
 flag-for-review + question navigator (answered/unanswered/flagged chips,
 jump before submit — additive session-state keys only, quiz format
 untouched); optional confidence rating via `settings.confidence` (default
 off; low/med/high per question, surfaced in review); theme & comfort
 settings (dark mode, text size, reduced motion — cookie-backed client
-preference with an OS prefers-color-scheme first-visit default,
-server-rendered CSS variants, system fonts + inline SVG only).
+preference; theme & motion default to OS-driven "auto" via
+prefers-color-scheme / prefers-reduced-motion, an explicit choice still
+wins; server-rendered CSS variants, system fonts + inline SVG only).
 
 **P3 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
 UI-11–12): quiz-picker metadata cards on home (question count,

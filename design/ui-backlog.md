@@ -14,6 +14,8 @@
 
 **Priority legend:** P1 = build next (high value, low cost) · P2 = valuable, moderate effort · P3 = later / conditional.
 
+**Defect-fix batch (2027-01-02, `fix/a11y-ux-polish`):** QA-filed runner polish folded into existing items — BUG-002 (#5, page-level `h1` in the runner → UI-01 orientation), BUG-003 (#12, active feedback mode surfaced in the orientation header → UI-07), BUG-004 (#13, OS `prefers-color-scheme` / `prefers-reduced-motion` as theme & motion defaults → UI-10), BUG-005 (#14, Esc-dismissible shortcut help + `aria-keyshortcuts` → UI-06). All additive / presentation-only; no schema impact.
+
 ---
 
 ## P1 — quick wins (no schema impact, small scope)
