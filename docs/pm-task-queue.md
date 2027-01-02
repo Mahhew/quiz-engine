@@ -72,6 +72,23 @@
 - **QA** — formal verification of the merged web tier + P1 batch on `main` + P2 test-plan draft (`qa/v2-p2-test-plan.md`).
 - **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`. **Status: LANDED + PM-verified** — tag `v0.2.0` on `91fade6`, release published, CI green on main.
 
+## P2 UI batch + UI backlog batch 2 — landed & rolled out (DevOps)
+
+**Context:** the two open P2 PRs landed to `main` and the deployed local service was updated to the latest main. No dependency changes, so the rollout was a service restart only.
+
+**Landed:**
+- **PR #4** (`docs/ui-ideation`) — UI backlog batch 2 (UI-13..UI-20) + `design/p2-ui-notes.md`.
+- **PR #6** (`feat/ui-p2`) — P2 UI batch (UI-06..UI-10): keyboard shortcut layer, practice mode (instant feedback), flag-for-review + question navigator, optional confidence rating, theme & comfort settings; +20 tests; README web section + backlog statuses updated. Both PRs were mergeable/CLEAN with CI green and edit `design/ui-backlog.md` in disjoint regions.
+
+**Rollout:** `systemctl --user restart quiz-engine` — the unit runs `.venv/bin/quiz serve` as an editable install from this repo, so the restart picks up the new `main` (no reinstall needed; no dependency changes). Service `quiz-engine` binds `127.0.0.1:8000`, `Restart=on-failure`, enabled at login.
+
+**Verification evidence (2027-01-02):**
+- `systemctl --user is-active quiz-engine` → `active`; `systemctl --user is-enabled quiz-engine` → `enabled`.
+- `GET http://127.0.0.1:8000/healthz` → `{"status":"ok"}`.
+- Live smoke via the HTTP API: `POST /sessions` (`quiz=sample_quiz.json`, `seed=42`) → `303` redirect → `GET /sessions/{id}` renders the runner `200` (title "Sample Science Quiz — Quiz Engine", progress "Question 1 of 8"). Post-rollout P2 marker check (question navigator / theme controls / shortcut help) is confirmed as part of this rollout verification.
+
+**Runbook reference:** `docs/operations.md` § Local deployment (v2) — upgrade path (pull → reinstall if deps changed → `pytest -q` + `ruff check .` green → restart → health check) + rollback rules.
+
 ## SHIP-IT MODE — investor meeting tomorrow (user: "I want it PERFECT… ship within hours")
 
 **Goal:** a polished, demo-ready product within hours. Hard scope discipline: ship what's ready; defer the rest to the post-meeting backlog — nothing blocks the ship except blocker/major defects.
