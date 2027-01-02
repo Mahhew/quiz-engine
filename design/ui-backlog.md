@@ -66,31 +66,31 @@
 
 ## P2 — valuable, moderate effort
 
-### UI-06 · Keyboard shortcut layer — **P2, S–M**
+### UI-06 · Keyboard shortcut layer — **P2, S–M — implemented**
 - **What:** Number keys select options, Enter submits/advances, arrows reorder (ordering type); visible shortcut help (`?`). Small vendored vanilla JS — complements, never replaces, keyboard accessibility.
 - **UX problem:** Power users want speed; mouse-only interaction slows repeated quiz-taking.
 - **Schema impact:** None.
 - **Cost/lock-in:** None (vendored JS, no CDN).
 
-### UI-07 · Practice mode (instant feedback) — **P2, M**
+### UI-07 · Practice mode (instant feedback) — **P2, M — implemented**
 - **What:** Optional per-question feedback toggle: `immediate` (grade + explanation after each answer) vs `end` (current behavior).
 - **UX problem:** v1 gives feedback only at the end; practice sessions benefit from immediate correction, exam mode stays assessment-clean.
 - **Schema impact:** Additive optional settings key (e.g., `settings.feedback_mode`: `end` | `immediate`, default `end` preserves v1) — fits additive 1.x rule 3.
 - **Cost/lock-in:** None.
 
-### UI-08 · Flag-for-review + question navigator — **P2, M**
+### UI-08 · Flag-for-review + question navigator — **P2, M — implemented**
 - **What:** Flag a question to revisit; a navigator (answered / unanswered / flagged) allows jumping before final submit.
 - **UX problem:** The linear single-pass flow forces early commitment; non-linear test-taking reduces anxiety and improves coverage.
 - **Schema impact:** Additive session-state keys (flagged set, navigator state) — runtime data; quiz format untouched (additive session-state rule).
 - **Cost/lock-in:** None.
 
-### UI-09 · Optional confidence rating — **P2, M**
+### UI-09 · Optional confidence rating — **P2, M — implemented**
 - **What:** After answering, an optional low/med/high confidence pick per question; surfaced in review; feeds future calibration analysis.
 - **UX problem:** No metacognitive layer — pairing self-assessment with correctness is the richest signal for study prioritization and later item analysis.
 - **Schema impact:** Additive — optional response-level field (session state) + optional settings key to enable (`settings.confidence`, default off preserves v1).
 - **Cost/lock-in:** None.
 
-### UI-10 · Theme & comfort settings — **P2, S–M**
+### UI-10 · Theme & comfort settings — **P2, S–M — implemented**
 - **What:** Dark-mode toggle + text-size + reduced-motion controls; client-side preference (cookie), server-rendered CSS variants.
 - **UX problem:** Comfort across environments/lighting; personalization is part of inclusive design beyond baseline WCAG.
 - **Schema impact:** None — runtime preference, not quiz format.

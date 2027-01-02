@@ -13,7 +13,8 @@ draft 2020-12). Local-first: no database, no network, no external services
 ([ADR-001](design/adr/ADR-001-local-first-file-storage.md)).
 
 **Status:** v1 implementation (blueprint v1) + v2 Phase 1–2 (resumable
-sessions, web frontend). CI (ruff + pytest, Python 3.14) green on `main`.
+sessions, web frontend) + UI batches P1–P2. CI (ruff + pytest, Python 3.14)
+green on `main`.
 
 ## Contents
 
@@ -272,7 +273,9 @@ Total: `earned 4.6667 / possible 5.0` → `percent 93.3`.
 
 - **Per question**: each report `questions` row carries `earned`,
   `possible`, `given`, `expected`, `correct`, `feedback`, `time_seconds`,
-  plus `category`/`section`/`difficulty` for grouping.
+  plus `category`/`section`/`difficulty` for grouping, and `confidence`
+  when the quiz opts in to ratings (P2, UI-09 — absent otherwise, so v1
+  exports keep their shape).
 - **`by_category`**: earned/possible/percent grouped by `category`
   (questions without one aggregate under `"Uncategorized"`).
 - **`by_section`**: same, grouped by `section`
@@ -455,9 +458,11 @@ history (past attempts across all quizzes).
 
 **Routes:** `GET /` (quiz list) · `POST /sessions` (start) ·
 `GET /sessions/{id}` (runner) · `POST /sessions/{id}/answer` ·
-`POST /sessions/{id}/finish` · `GET /sessions/{id}/review` ·
+`POST /sessions/{id}/finish` · `POST /sessions/{id}/flag` ·
+`POST /sessions/{id}/goto` · `POST /sessions/{id}/advance` ·
+`GET /sessions/{id}/review` ·
 `GET /sessions/{id}/export?format=json|csv` · `GET /history` ·
-`GET /healthz` (smoke).
+`POST /prefs` (theme/comfort) · `GET /healthz` (smoke).
 
 **Configuration** (precedence: CLI flags > env vars > defaults, per
 [`docs/infra-stack-gate.md`](docs/infra-stack-gate.md)):
@@ -490,6 +495,21 @@ runtime session state; earned-vs-possible CSS bars per category/section
 on review (server-rendered, no chart library); htmx review filters
 (verdict / category / difficulty) with server-side filtering — no page
 reload.
+
+**P2 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
+UI-06–10): keyboard shortcut layer (vendored `keyboard.js` — number keys
+select options, Enter submits/advances, arrows reorder; visible `?` help;
+complements, never replaces, native keyboard access); practice mode via
+additive `settings.feedback_mode` (`end` default preserves v1;
+`immediate` re-displays the question with your answer vs expected,
+grade + explanation, before continuing);
+flag-for-review + question navigator (answered/unanswered/flagged chips,
+jump before submit — additive session-state keys only, quiz format
+untouched); optional confidence rating via `settings.confidence` (default
+off; low/med/high per question, surfaced in review); theme & comfort
+settings (dark mode, text size, reduced motion — cookie-backed client
+preference with an OS prefers-color-scheme first-visit default,
+server-rendered CSS variants, system fonts + inline SVG only).
 
 ## Image handling
 
@@ -539,6 +559,8 @@ package ships a synced copy (`src/quiz_engine/schema/`);
 | `pass_threshold` | omitted | Fraction (0–1) required to pass; omitted ⇒ no verdict |
 | `timing` | `{"mode": "none"}` | `{mode, seconds}`; `seconds` required when mode ≠ none |
 | `on_missing_image` | `"warn"` | `warn` \| `strict` |
+| `feedback_mode` | `"end"` | `end` \| `immediate` — practice-mode feedback timing (P2, UI-07) |
+| `confidence` | `false` | opt-in low/med/high rating per question (P2, UI-09) |
 
 **Common question fields:** `id` (unique, `^[A-Za-z0-9][A-Za-z0-9_-]*$`),
 `type`, `prompt`, `points` (> 0, default 1), `weight` (≥ 0, default 1),
@@ -591,7 +613,10 @@ Other useful exports: `grade()` / `GradeResult` (single-question grading),
 `list_attempts()` / `load_attempt()` (attempt history), `export_json()` /
 `export_csv()` (file exports), and the v2 session-persistence helpers
 `sessions_dir()` plus `QuizSession.state()` / `restore()` / `save()` /
-`load()` (resumable sessions — see *Session features* above).
+`load()` (resumable sessions — see *Session features* above). P2 session
+additions: `flag_question()` / `goto()` / `answered_question_ids()`
+(flag-for-review + navigator) and `submit(..., confidence=...)`
+(optional rating — all additive; defaults preserve v1).
 
 ## Project layout
 
@@ -660,7 +685,7 @@ Engineer finalizes"), these decisions were made and are recorded here:
 ```bash
 pip install -r requirements-dev.txt -r requirements.txt
 ruff check .        # lint (CI gate)
-pytest             # 88 tests (CI gate)
+pytest             # 110 tests (CI gate)
 ```
 
 The test suite covers every layer, including the blueprint §9 boundary
@@ -671,9 +696,12 @@ questions, timing expiry modes, seeded reproducibility, and a schema-sync
 guard between the packaged copy and the design contract. Tests use an
 injectable clock (`FakeClock`) for deterministic timing assertions and
 seeded RNGs for shuffle reproducibility. Web-tier tests
-(`tests/test_web.py`) exercise the app factory over FastAPI's TestClient:
-route wiring, session persistence across a simulated restart, and all
-eight question-type components.
+(`tests/test_web.py`, `tests/test_ui_p2.py`) exercise the app factory
+over FastAPI's TestClient: route wiring, session persistence across a
+simulated restart, all eight question-type components, and the P1/P2 UI
+batch behaviors (progress header, hint disclosure, resume banner, score
+bars, review filters, keyboard layer, immediate feedback, navigator +
+flags, confidence rating, theme preferences).
 
 ## Supporting documentation
 

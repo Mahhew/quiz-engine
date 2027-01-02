@@ -166,7 +166,9 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
         remaining = quiz.timing_seconds - elapsed
         return f"Time for this question: {max(0.0, remaining):.0f}s"
 
-    def runner_context(session: QuizSession) -> dict[str, Any]:
+    def runner_context(
+        request: Request, session: QuizSession
+    ) -> dict[str, Any]:
         """Context for the runner screen / question-region fragment."""
         quiz = session.quiz
         question = session.current_question
@@ -186,6 +188,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                 and quiz.image_dir
                 and (quiz.image_dir / question.image.src).is_file()
             ),
+            "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
         }
         return ctx
 
@@ -200,6 +203,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
         return templates.TemplateResponse(request, "home.html", {
             "quizzes": discover(),
             "quiz_dir": str(root),
+            "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
         })
 
     @app.post("/sessions")
@@ -239,7 +243,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                 f"/sessions/{session_id}/review", status_code=303
             )
         return templates.TemplateResponse(
-            request, "runner.html", runner_context(session)
+            request, "runner.html", runner_context(request, session)
         )
 
     @app.post("/sessions/{session_id}/answer")
@@ -255,8 +259,23 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                 status_code=409,
             )
         given = _parse_answer(question, form)
-        session.submit(given)
+        confidence = form.get("confidence")
+        if confidence not in ("low", "med", "high"):
+            confidence = None  # absent/empty/unknown degrades to "no rating"
+        result = session.submit(given, confidence=confidence)
         session.save()  # every step persists: refresh/restart resumes exactly
+        if (session.quiz.feedback_mode == "immediate"
+                and not session.is_finished):
+            # UI-07 practice mode: grade + explanation before continuing.
+            return templates.TemplateResponse(
+                request, "partials/feedback_panel.html", {
+                    **runner_context(request, session),
+                    "question": question,  # the question just answered
+                    "given": given,        # submitted answer (re-display)
+                    "grade": result,
+                    "position": session._index,  # reviewed-question number
+                }
+            )
         if session.is_finished:
             report = session.get_report()
             persist_attempt(report, session.quiz)
@@ -277,10 +296,12 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                     "filter_url": f"/sessions/{session.session_id}/review",
                     "position": len(session.quiz.questions),
                     "total": len(session.quiz.questions),
+                    "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
                 }
             )
         return templates.TemplateResponse(
-            request, "partials/question_region.html", runner_context(session)
+            request, "partials/question_region.html",
+            runner_context(request, session),
         )
 
     @app.post("/sessions/{session_id}/finish")
@@ -308,6 +329,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                 "filter_url": f"/sessions/{session.session_id}/review",
                 "position": len(session.quiz.questions),
                 "total": len(session.quiz.questions),
+                "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
             }
         )
 
@@ -341,6 +363,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
             "categories": categories,
             "difficulties": difficulties,
             "filter_url": f"/sessions/{session_id}/review",
+            "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
         })
 
     @app.get("/sessions/{session_id}/export")
@@ -396,6 +419,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                 })
         return templates.TemplateResponse(request, "history.html", {
             "rows": sorted(rows, key=lambda r: r["started_at"], reverse=True),
+            "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
         })
 
     @app.get("/history/review", response_class=HTMLResponse)
@@ -433,7 +457,115 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
             "categories": categories,
             "difficulties": difficulties,
             "filter_url": f"/history/review?quiz={quiz}&attempt={attempt}",
+            "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
         })
+
+    @app.post("/sessions/{session_id}/flag")
+    async def flag(request: Request, session_id: str) -> Response:
+        """UI-08: toggle flag-for-review on a question."""
+        session = resolve_session(session_id)
+        if session is None:
+            return HTMLResponse("Session not found", status_code=404)
+        form = await request.form()
+        question_id = form.get("question_id") or (
+            session.current_question.id if session.current_question else None
+        )
+        if question_id is None:
+            return HTMLResponse(
+                "Session is finished — nothing to flag.", status_code=409
+            )
+        try:
+            session.flag_question(question_id)
+        except KeyError:
+            return HTMLResponse(
+                f"Unknown question {question_id!r}", status_code=404
+            )
+        session.save()
+        return templates.TemplateResponse(
+            request, "partials/question_region.html",
+            runner_context(request, session),
+        )
+
+    @app.post("/sessions/{session_id}/goto")
+    async def goto(request: Request, session_id: str) -> Response:
+        """UI-08: jump the navigator to a question (responses are kept)."""
+        session = resolve_session(session_id)
+        if session is None:
+            return HTMLResponse("Session not found", status_code=404)
+        form = await request.form()
+        question_id = form.get("question_id") or ""
+        try:
+            session.goto(question_id)
+        except KeyError:
+            return HTMLResponse(
+                f"Unknown question {question_id!r}", status_code=404
+            )
+        session.save()
+        return templates.TemplateResponse(
+            request, "partials/question_region.html",
+            runner_context(request, session),
+        )
+
+    @app.post("/sessions/{session_id}/advance")
+    async def advance(request: Request, session_id: str) -> Response:
+        """UI-07: 'Next question' / 'See results' after immediate feedback."""
+        session = resolve_session(session_id)
+        if session is None:
+            return HTMLResponse("Session not found", status_code=404)
+        if session.current_question is None and not session.is_finished:
+            session.start()  # edge: restored-but-unstarted session
+            session.save()
+        if session.is_finished:
+            report = session.get_report()
+            persist_attempt(report, session.quiz)
+            record = report.to_dict()
+            qmap = {q.id: q for q in session.quiz.questions}
+            categories, difficulties = _filter_options(session.quiz)
+            return templates.TemplateResponse(
+                request, "partials/review_region.html", {
+                    "quiz": session.quiz,
+                    "session": session,
+                    "record": record,
+                    "question_map": qmap,
+                    "filtered_rows": _filter_rows(
+                        record["questions"], qmap, "all", "all", "all"
+                    ),
+                    "categories": categories,
+                    "difficulties": difficulties,
+                    "filter_url": f"/sessions/{session.session_id}/review",
+                    "position": len(session.quiz.questions),
+                    "total": len(session.quiz.questions),
+                    "prefs": _parse_prefs(request.cookies.get(PREFS_COOKIE, "")),
+                }
+            )
+        return templates.TemplateResponse(
+            request, "partials/question_region.html",
+            runner_context(request, session),
+        )
+
+    @app.post("/prefs")
+    async def set_prefs(request: Request) -> Response:
+        """UI-10: merge submitted comfort preferences into the prefs
+        cookie and return to the referring page — server-rendered CSS
+        variants read the cookie on the next render."""
+        form = await request.form()
+        current = _parse_prefs(request.cookies.get(PREFS_COOKIE, ""))
+        # given values win when valid; otherwise the current choice sticks
+        chosen = {
+            "theme": form.get("theme") if form.get("theme") in PREFS_THEMES
+            else current["theme"],
+            "textsize": form.get("textsize") if form.get("textsize") in PREFS_TEXTSIZES
+            else current["textsize"],
+            "motion": form.get("motion") if form.get("motion") in PREFS_MOTIONS
+            else current["motion"],
+        }
+        value = f"{chosen['theme']}|{chosen['textsize']}|{chosen['motion']}"
+        target = request.headers.get("referer") or "/"
+        response = RedirectResponse(target, status_code=303)
+        response.set_cookie(
+            PREFS_COOKIE, value, max_age=31536000, path="/", samesite="lax",
+        )
+        return response
 
     return app
 
@@ -509,3 +641,26 @@ def _filter_options(quiz: Quiz) -> tuple[list[str], list[str]]:
         if any(q.difficulty == d for q in quiz.questions)
     ]
     return categories, difficulties
+
+
+# --- UI-10 theme & comfort: cookie-backed client preference ----------
+# One cookie holds all three comfort choices as "theme|textsize|motion";
+# the server parses it per request and renders matching CSS variants, so
+# preferences survive restarts without any account system (local-first).
+PREFS_COOKIE = "***"
+PREFS_THEMES = ("light", "dark")
+PREFS_TEXTSIZES = ("sm", "md", "lg")
+PREFS_MOTIONS = ("normal", "reduce")
+
+
+def _parse_prefs(cookie_value: str) -> dict[str, str]:
+    """Parse the prefs cookie ("theme|textsize|motion") into a validated
+    dict; unknown/missing parts fall back to defaults (UI-10)."""
+    parts = cookie_value.split("|") if cookie_value else []
+    parts = (parts + ["", "", ""])[:3]
+    theme, textsize, motion = parts
+    return {
+        "theme": theme if theme in PREFS_THEMES else "light",
+        "textsize": textsize if textsize in PREFS_TEXTSIZES else "md",
+        "motion": motion if motion in PREFS_MOTIONS else "normal",
+    }

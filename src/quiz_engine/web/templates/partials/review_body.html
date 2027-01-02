@@ -88,6 +88,7 @@
     <dl>
       <dt>Your answer:</dt> <dd>{{ row.given if row.given is not none else "(unanswered)" }}</dd>
       <dt>Expected:</dt> <dd>{{ row.expected }}</dd>
+      {% if row.get("confidence") %}<dt>Confidence:</dt> <dd>{{ row.get("confidence") }}</dd>{% endif %}
       {% if row.feedback %}<dt>Feedback:</dt> <dd>{{ row.feedback }}</dd>{% endif %}
       {% if q and q.explanation %}<dt>Why:</dt> <dd>{{ q.explanation }}</dd>{% endif %}
       {% if q and q.hint %}<dt>Hint:</dt> <dd>{{ q.hint }}</dd>{% endif %}
