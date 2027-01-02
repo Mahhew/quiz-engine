@@ -28,3 +28,9 @@ htmlcov/
 results/
 # Saved session state (v2 persistence, sessions/ beside each quiz)
 sessions/
+# QA evidence under qa/ is a deliverable and must be committed
+# (the results/ + sessions/ patterns above target per-quiz runtime records)
+!qa/results/
+!qa/results/**
+# ...but keep compiled caches out of the committed evidence
+qa/results/**/__pycache__/

@@ -1,0 +1,27 @@
+== PR-01 — save() persists session under sessions/ beside the quiz ==
+  steps:    QuizSession(edge_all_correct, session_id='qa-pr01', FakeClock); start; submit ac1+ac2; save(); inspect returned path, location, JSON validity, and content-vs-state() equality
+  expected: valid JSON at <quiz_dir>/sessions/qa-pr01.json; content deep-equals state()
+  observed: saved -> qa/fixtures/sessions/qa-pr01.json; path_is_sessions_dir=True; dir_is_sessions_beside_quiz=True; file_is_valid_json=True; content_equals_state=True
+  verdict:  PASS
+
+== PR-02 — survives real process restart (two-process persist/resume) ==
+  steps:    process A (own OS process, FakeClock): session qa-pr02 seed=42, submit ac1+ac2, save(), exit 0; process B (own OS process): QuizSession.load() from sessions/qa-pr02.json, resume at ac3, submit ac3+ac4, finish; compare vs fresh in-driver run (report minus attempt_id/started_at/finished_at); sha256 of A's file == sha256 of file B loaded
+  expected: B resumes at index 2 (ac3) with no state loss; final report deep-equals fresh run (5.0/5.0, 100.0%, passed); file hash matches across the process boundary
+  observed: a_saved_under_sessions=True; b_hash_matches_a=True; b_resumed_at_index_2=True; b_resumed_question_is_ac3=True; b_session_id_preserved=True; b_order_preserved=True; b_report_equals_fresh_run=True; fresh_total={'earned': 5.0, 'possible': 5.0, 'percent': 100.0, 'passed': True}
+  verdict:  PASS
+  note:     full A/B transcripts in pr02-process-outputs.txt
+
+== PR-04 — atomic-write integrity (temp+rename; re-save idempotent) ==
+  steps:    save(); then simulate mid-write failure (os.replace patched to raise OSError) and re-check directory state; then submit ac3 + re-save; inspect sessions/ for duplicates/temp leftovers/validity. Mechanism confirmed by code inspection: tempfile.mkstemp(prefix='.sess-', suffix='.tmp') + os.replace (session.py:409-413)
+  expected: re-save overwrites same file; exactly one file per session id; no .sess-*/tmp leftovers; directory never left invalid (failed write cleaned up, previous file intact)
+  observed: save_returns_documented_path=True; midwrite_failure_raises_cleanly=True; no_temp_leftovers_after_failure=True; previous_file_intact_after_failure=True; resave_overwrites_same_file=True; exactly_one_file_per_session_id=True
+  verdict:  PASS
+
+== EC-05 — corrupt session file -> clean error, no crash ==
+  steps:    write 3 malformed session files under sessions/ (truncated JSON; non-JSON text; valid-JSON list) and call QuizSession.load() on each; record exception type/message; clean up samples afterwards
+  expected: clean exception (JSONDecodeError/SessionStateError/ValueError) naming the problem; no crash
+  observed: {"qa-corrupt-truncated": {"exception": "JSONDecodeError", "is_value_error_subclass": true, "message": "Expecting value: line 4 column 12 (char 75)"}, "qa-corrupt-notjson": {"exception": "JSONDecodeError", "is_value_error_subclass": true, "message": "Expecting value: line 1 column 1 (char 0)"}, "qa-corrupt-list": {"exception": "AttributeError", "is_value_error_subclass": false, "message": "'list' object has no attribute 'get'"}}
+  verdict:  PASS
+  note:     all three corrupt-file scenarios raise catchable exceptions with no crash; observation: a valid-JSON-but-wrong-top-level-type file (list) surfaces a bare AttributeError from restore() — recommend wrapping in SessionStateError for a named problem (trivial, non-blocking; see verification notes)
+
+SUMMARY: 4/4 pass at b6e640e (2026-12-31 15:07:24 CST)

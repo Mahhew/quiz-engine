@@ -1,0 +1,643 @@
+{
+  "summary": {
+    "commit": "edcdf4cbbb7e4aac88ab92a59a7a45f0f934ffdd",
+    "python": "3.14.9",
+    "quiz_engine_version": "0.1.0",
+    "date": "2026-12-31 07:28:34 CST",
+    "total_checks": 70,
+    "pass": 70,
+    "fail": 0
+  },
+  "cases": [
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: design example, all 8 types",
+      "steps": "quiz validate design/schema/quiz.example.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/design/schema/quiz.example.json — 8 questions, 14 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: minimal required-fields quiz",
+      "steps": "quiz validate qa/fixtures/minimal_valid.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/minimal_valid.json — 2 questions, 2 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: zero-weight scoring fixture",
+      "steps": "quiz validate qa/fixtures/edge_zero_weight.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/edge_zero_weight.json — 4 questions, 5.5 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: perfect-score fixture",
+      "steps": "quiz validate qa/fixtures/edge_all_correct.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/edge_all_correct.json — 4 questions, 5 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: zero-score fixture",
+      "steps": "quiz validate qa/fixtures/edge_all_incorrect.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/edge_all_incorrect.json — 4 questions, 5 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: per_question timing fixture",
+      "steps": "quiz validate qa/fixtures/timing_per_question.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/timing_per_question.json — 3 questions, 3 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: per_quiz timing fixture",
+      "steps": "quiz validate qa/fixtures/timing_per_quiz.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/timing_per_quiz.json — 6 questions, 6 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: question-type boundaries fixture",
+      "steps": "quiz validate qa/fixtures/qt_boundaries.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/qt_boundaries.json — 9 questions, 17 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-01",
+      "description": "quiz validate passes: image warn-policy fixture",
+      "steps": "quiz validate qa/fixtures/image_cases/quiz_images_warn.json",
+      "expected": "exit 0 + OK message",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/image_cases/quiz_images_warn.json — 6 questions, 6 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-03",
+      "description": "quiz validate rejects: truncated JSON",
+      "steps": "quiz validate qa/fixtures/malformed/syntax_error.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/syntax_error.json: invalid JSON: Expecting ',' delimiter: line 7 column 1 (char 193)",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-04",
+      "description": "quiz validate rejects: missing required 'title'",
+      "steps": "quiz validate qa/fixtures/malformed/missing_field.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/missing_field.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-05",
+      "description": "quiz validate rejects: weight as string",
+      "steps": "quiz validate qa/fixtures/malformed/wrong_type.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/wrong_type.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-06",
+      "description": "quiz validate rejects: type 'drag_drop'",
+      "steps": "quiz validate qa/fixtures/malformed/unknown_type.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/unknown_type.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-07",
+      "description": "quiz validate rejects: duplicate question ids",
+      "steps": "quiz validate qa/fixtures/malformed/duplicate_ids.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/duplicate_ids.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-08",
+      "description": "quiz validate rejects: single_select answer not in options",
+      "steps": "quiz validate qa/fixtures/malformed/answer_not_in_options.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/answer_not_in_options.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-09",
+      "description": "quiz validate rejects: multi_select answer not subset of options",
+      "steps": "quiz validate qa/fixtures/malformed/answer_not_subset.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/answer_not_subset.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-10",
+      "description": "quiz validate rejects: fitb blank count != answer count",
+      "steps": "quiz validate qa/fixtures/malformed/blank_count_mismatch.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/blank_count_mismatch.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-11",
+      "description": "quiz validate rejects: schema_version 2.0.0 (unknown major)",
+      "steps": "quiz validate qa/fixtures/malformed/unknown_major.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/unknown_major.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-12",
+      "description": "quiz validate rejects: schema_version 'version-1' (not semver)",
+      "steps": "quiz validate qa/fixtures/malformed/bad_semver.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/bad_semver.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-13",
+      "description": "quiz validate rejects: extra top-level property",
+      "steps": "quiz validate qa/fixtures/malformed/unknown_property.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/unknown_property.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-14",
+      "description": "quiz validate rejects: empty questions array",
+      "steps": "quiz validate qa/fixtures/malformed/empty_questions.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/empty_questions.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-15",
+      "description": "quiz validate rejects: timing mode without seconds",
+      "steps": "quiz validate qa/fixtures/malformed/missing_seconds.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/missing_seconds.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-16",
+      "description": "quiz validate rejects: pass_threshold 1.5",
+      "steps": "quiz validate qa/fixtures/malformed/pass_threshold_out_of_range.json",
+      "expected": "non-zero exit + clear error naming the problem",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/malformed/pass_threshold_out_of_range.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "IMG-01",
+      "description": "image src resolves relative to quiz dir, not CWD",
+      "steps": "cd / && quiz validate qa/fixtures/image_cases/quiz_images_warn.json",
+      "expected": "exit 0 from foreign CWD",
+      "observed": "rc=0; OK: /home/mahhew/projects/quiz-engine/qa/fixtures/image_cases/quiz_images_warn.json — 6 questions, 6 total points",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "IMG-02",
+      "description": "supported formats accepted (png/gif/svg/webp)",
+      "steps": "quiz validate quiz_images_warn.json (references all four formats)",
+      "expected": "validator accepts png/gif/svg/webp references",
+      "observed": "rc=0",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "IMG-03",
+      "description": "warn policy: missing image => warning, question stays functional",
+      "steps": "quiz validate quiz_images_warn.json (img6 -> assets/no_such_file.png, absent)",
+      "expected": "exit 0 + warning naming question id + path",
+      "observed": "rc=0; warnings: [\"warning: question 'img6': image not found: assets/no_such_file.png (on_missing_image=warn — question remains functional)\"]",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "IMG-04",
+      "description": "strict policy: missing image => validation failure",
+      "steps": "quiz validate quiz_images_strict.json (on_missing_image=strict, img2 missing)",
+      "expected": "non-zero exit, error names missing image",
+      "observed": "rc=1; error: /home/mahhew/projects/quiz-engine/qa/fixtures/image_cases/quiz_images_strict.json:",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "IMG-05",
+      "description": "corrupt image bytes, valid extension => no crash",
+      "steps": "quiz validate quiz_images_warn.json (img5 -> assets/corrupt.png, garbage bytes)",
+      "expected": "existence check passes under warn; no crash",
+      "observed": "rc=0",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-01/02/08",
+      "description": "scoring math: zero-weight + mixed weights, all correct",
+      "steps": "load_quiz(edge_zero_weight.json) + score_attempt(zero_weight_all_correct_responses.json)",
+      "expected": "total 5.5/5.5 = 100.0%, passed=None",
+      "observed": "total 5.5/5.5 = 100.0%, passed=None",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-01/02/08",
+      "description": "scoring math: zero-weight + mixed weights, all incorrect",
+      "steps": "load_quiz(edge_zero_weight.json) + score_attempt(zero_weight_all_incorrect_responses.json)",
+      "expected": "total 0.0/5.5 = 0.0%, passed=None",
+      "observed": "total 0.0/5.5 = 0.0%, passed=None",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-01/02/08",
+      "description": "scoring math: perfect-score scenario",
+      "steps": "load_quiz(edge_all_correct.json) + score_attempt(all_correct_responses.json)",
+      "expected": "total 5.0/5.0 = 100.0%, passed=True",
+      "observed": "total 5.0/5.0 = 100.0%, passed=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-01/02/08",
+      "description": "scoring math: zero-score scenario",
+      "steps": "load_quiz(edge_all_incorrect.json) + score_attempt(all_incorrect_responses.json)",
+      "expected": "total 0.0/5.0 = 0.0%, passed=False",
+      "observed": "total 0.0/5.0 = 0.0%, passed=False",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "QT-02/03/05/06/07/08/09/10",
+      "description": "question-type boundary scoring (qt_boundaries)",
+      "steps": "load_quiz(qt_boundaries.json) + score_attempt(qt_boundaries_responses.json)",
+      "expected": "per-question earned/possible: qb1 1/3, qb2 0/1, qb3 2/2, qb4 1/1, qb5 2/3, qb6 2/4, qb7 0.8333/1, qb8 1/1, qb9 0/1; total 9.8333/17 = 57.8%",
+      "observed": "total 9.8333/17.0 = 57.8%; per-question: qb1 1.0/3.0, qb2 0.0/1.0, qb3 2.0/2.0, qb4 1.0/1.0, qb5 2.0/3.0, qb6 2.0/4.0, qb7 0.8333/1.0, qb8 1.0/1.0, qb9 0.0/1.0",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-05/06",
+      "description": "by_category / by_section aggregates (qt_boundaries, section=boundaries)",
+      "steps": "same report: check aggregates",
+      "expected": "by_category qt 9.8333/17; by_section boundaries 9.8333/17",
+      "observed": "by_category={'qt': (9.8333, 17.0)}; by_section={'boundaries': (9.8333, 17.0)}",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-04/07",
+      "description": "zero-weight question: possible 0, appears in report; no threshold => passed None",
+      "steps": "score_attempt(edge_zero_weight, all-correct responses)",
+      "expected": "qw1 earned 0 / possible 0 present in report.questions; total.passed is None",
+      "observed": "qw1 0.0/0.0; passed=None",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-05",
+      "description": "by_category on zero-weight fixture",
+      "steps": "same report",
+      "expected": "core 2.0/2.0; mixed 3.5/3.5",
+      "observed": "{'core': (2.0, 2.0), 'mixed': (3.5, 3.5)}",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-06/09",
+      "description": "defaults + Unsectioned/Uncategorized labels (minimal fixture)",
+      "steps": "score_attempt(minimal_valid, {'m1': 'A'}) — m2 omitted",
+      "expected": "possible 1.0 each by default; by_category Uncategorized; by_section Unsectioned; m2 unanswered => earned 0, given None",
+      "observed": "m1 1.0/1.0, m2 0.0/1.0 given=None; by_category=['Uncategorized']; by_section=['Unsectioned']",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "QT-11",
+      "description": "unanswered question (omitted from responses)",
+      "steps": "score_attempt(minimal_valid, {'m1': 'A'}) — m2 missing",
+      "expected": "m2 scored 0, given None, feedback 'not answered', appears in report",
+      "observed": "m2 earned=0.0, given=None, feedback='not answered'",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "QT-01",
+      "description": "single_select + all types: perfect responses => 100%",
+      "steps": "score_attempt(qt_boundaries, perfect responses)",
+      "expected": "total 17/17 = 100.0%",
+      "observed": "total 17.0/17.0 = 100.0%",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "VAL-17",
+      "description": "deterministic import",
+      "steps": "load_quiz twice, compare dataclass dumps",
+      "expected": "identical quiz state",
+      "observed": "asdict equal",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-10",
+      "description": "points must be > 0 (exclusive); weight 0 allowed",
+      "steps": "load_quiz with points: 0",
+      "expected": "QuizLoadError",
+      "observed": "rejected: /home/mahhew/.hermes/profiles/quality-assurance/cache/scratch/tmpce9p5d7o/points_zero.json:\n- $.questions[0]: {'id': 'p1', 'type': 'single_select', 'prompt': 'p', 'options': ['A', 'B'], 'answer': 'A', 'points': 0} is not valid under any of the given schemas",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "QT-06",
+      "description": "short_answer case_sensitive honored",
+      "steps": "score_attempt probes: 'nasa' vs 'NASA' with case_sensitive true",
+      "expected": "'nasa' => 0, 'NASA' => 1",
+      "observed": "'nasa' => 0.0, 'NASA' => 1.0",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-01",
+      "description": "per_question expiry: auto-advance, unanswered scores 0 (injected clock +31s/q)",
+      "steps": "QuizSession(timing_per_question) with fake clock advancing 31s per submit (limit 30s)",
+      "expected": "all 3 questions earned 0, given None, feedback 'time expired'; total 0/3",
+      "observed": "total 0.0/3.0; tq1: 0.0 given=None fb='time expired'; tq2: 0.0 given=None fb='time expired'; tq3: 0.0 given=None fb='time expired'",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-01/03",
+      "description": "per_question within budget grades normally; untaimed fixtures run unenforced",
+      "steps": "QuizSession with +10s per submit (limit 30s)",
+      "expected": "3/3 = 100.0%, per-question time_seconds recorded",
+      "observed": "total 3.0/3.0 = 100.0%; time_seconds=[10.0, 10.0, 10.0]",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "QT-12",
+      "description": "ordering items presented via shuffle path (permutation) even with shuffle_options off",
+      "steps": "QuizSession(seed=7, shuffle_options=False); display_options on ordering questions",
+      "expected": "ordering display is a permutation of items (stored order = answer)",
+      "observed": "ordering questions: ['qb6', 'qb7']; displays={'qb6': ['organ system', 'tissue', 'cell', 'organ'], 'qb7': ['venus', 'earth', 'mars', 'mercury']}",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-04",
+      "description": "seeded session reproducibility (library)",
+      "steps": "two QuizSessions with seed=7 on qt_boundaries",
+      "expected": "identical question order + display order",
+      "observed": "seeded runs produced identical display sequences",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "CLI-02",
+      "description": "deterministic CLI run: settings applied, attempt persisted",
+      "steps": "quiz run edge_all_correct.json --no-shuffle --no-shuffle-options (piped exact answers)",
+      "expected": "exit 0; 4 questions; Score 5/5 (100.0%) — PASS; attempt persisted",
+      "observed": "rc=0; attempt=2026-12-31T07-28-27_69a9",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-04-run1",
+      "description": "seeded CLI run #1: --shuffle --seed 42",
+      "steps": "quiz run edge_all_correct.json --shuffle --seed 42 (order-independent feed)",
+      "expected": "exit 0; all 4 questions presented; attempt persisted",
+      "observed": "rc=0; order=['ac3', 'ac2', 'ac4', 'ac1']; attempt=2026-12-31T07-28-27_b00a",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-04-run2",
+      "description": "seeded CLI run #2: --shuffle --seed 42",
+      "steps": "quiz run edge_all_correct.json --shuffle --seed 42 (order-independent feed)",
+      "expected": "exit 0; all 4 questions presented; attempt persisted",
+      "observed": "rc=0; order=['ac3', 'ac2', 'ac4', 'ac1']; attempt=2026-12-31T07-28-27_7cbc",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-04",
+      "description": "seeded randomization reproducible across runs",
+      "steps": "compare presented question order of 2 seeded runs",
+      "expected": "identical order",
+      "observed": "run1=['ac3', 'ac2', 'ac4', 'ac1']; run2=['ac3', 'ac2', 'ac4', 'ac1']",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "HIS-01/02",
+      "description": "attempt persisted beside quiz file, §6 structure, seed recorded",
+      "steps": "results/2026-12-31T07-27-03_5d03.json",
+      "expected": "keys attempt_id/quiz_id/started_at/finished_at/seed/total/by_category/by_section/questions; seed == 42",
+      "observed": "file=2026-12-31T07-27-03_5d03.json; seed=42; keys=['attempt_id', 'by_category', 'by_section', 'finished_at', 'questions', 'quiz_id', 'seed', 'started_at', 'total']",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-05",
+      "description": "unseeded shuffle run stays valid",
+      "steps": "quiz run edge_all_correct.json --shuffle (no seed)",
+      "expected": "exit 0; all 4 questions presented; order may vary (not asserted)",
+      "observed": "rc=0; order=['ac2', 'ac1', 'ac4', 'ac3']",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-06",
+      "description": "shuffle_options: presentation shuffled, grading by label unaffected",
+      "steps": "quiz run edge_all_correct.json --shuffle-options --no-shuffle (piped label answers)",
+      "expected": "exit 0; Score 5/5 (100.0%) — PASS",
+      "observed": "rc=0",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "HIS-03/04",
+      "description": "quiz history lists attempts (append-only accumulation)",
+      "steps": "quiz history edge_all_correct.json after 5 runs",
+      "expected": "lists attempt id + timestamp + score per attempt; >= 5 rows",
+      "observed": "rc=0; rows=22",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-01-cli",
+      "description": "per_question CLI run within budget",
+      "steps": "quiz run timing_per_question.json (piped A/5/true)",
+      "expected": "exit 0; Score 3/3 100.0%; attempt persisted with time_seconds",
+      "observed": "rc=0; attempt=2026-12-31T07-28-27_914e",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SES-02",
+      "description": "per_quiz expiry: remaining auto-submitted as unanswered",
+      "steps": "quiz run timing_per_quiz.json with 1.3s-paced answers (4s whole-quiz budget)",
+      "expected": "exit 0; >=1 question given None + earned 0 + 'time expired' feedback; total = sum of answered",
+      "observed": "rc=0; unanswered=['pq6']; total 5.0/6.0 = 83.3%",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "CLI-02/E2E",
+      "description": "design-example e2e: all 8 types via CLI, perfect run",
+      "steps": "quiz run design/schema/quiz.example.json (piped perfect answers incl. matching/ordering)",
+      "expected": "exit 0; Score 14/14 100.0% PASS; attempt persisted",
+      "observed": "rc=0; attempt=2026-12-31T07-28-34_5bd4",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EXP-01/HIS-02",
+      "description": "JSON export = full §6 report; attempt record structure",
+      "steps": "quiz export 2026-12-31T07-28-34_5bd4 --format json",
+      "expected": "full report; totals 14/14 100.0% true; 8 question rows",
+      "observed": "rc=0; total={'earned': 14.0, 'possible': 14.0, 'percent': 100.0, 'passed': True}; rows=8",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EXP-03",
+      "description": "export matches displayed/run scores",
+      "steps": "compare run stdout summary vs JSON export total",
+      "expected": "run 'Score: 14/14 (100.0%)' == export total",
+      "observed": "run summary present: True; export total {'earned': 14.0, 'possible': 14.0, 'percent': 100.0, 'passed': True}",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SCR-05/06-e2e",
+      "description": "section/category breakdowns on design example (e2e)",
+      "steps": "export JSON by_section/by_category",
+      "expected": "Basics 5/5, Core 6/6, Advanced 3/3; astronomy 1/1, physics 5/5, chemistry 5/5, biology 3/3",
+      "observed": "by_section={'Basics': (5.0, 5.0), 'Core': (6.0, 6.0), 'Advanced': (3.0, 3.0)}; by_category={'astronomy': (1.0, 1.0), 'physics': (5.0, 5.0), 'chemistry': (5.0, 5.0), 'biology': (3.0, 3.0)}",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EXP-02",
+      "description": "CSV export: flat per-question table, §6 columns",
+      "steps": "quiz export 2026-12-31T07-28-34_5bd4 --format csv",
+      "expected": "header question_id,type,category,section,difficulty,given,earned,possible; 8 rows",
+      "observed": "rc=0; rows=8; header_ok=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EXP-02/03",
+      "description": "CSV earned/possible == JSON report per question",
+      "steps": "compare CSV rows vs JSON questions rows",
+      "expected": "earned/possible equal for all 8 questions",
+      "observed": "parity=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EXP-04",
+      "description": "export --out writes files; default is stdout",
+      "steps": "quiz export 2026-12-31T07-28-34_5bd4 --out qa/results/export_check/example.{json,csv}",
+      "expected": "both files written",
+      "observed": "rc=0/0; files exist=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "HIS-03",
+      "description": "quiz history lists attempt with score",
+      "steps": "quiz history design/schema/quiz.example.json",
+      "expected": "row with attempt id + 100.0% PASS",
+      "observed": "rc=0; ATTEMPT                  STARTED                       SCORE",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "REV-01/02",
+      "description": "review mode: expected + explanation + hint for every question",
+      "steps": "quiz review 2026-12-31T07-28-34_5bd4 --quiz design/schema/quiz.example.json",
+      "expected": "8x 'expected:', 8x 'why:' (all questions have explanation), 1x 'hint:' (q5 only)",
+      "observed": "rc=0; expected=8, why=8, hint=1",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "CLI-01/03",
+      "description": "CLI surface: 5 commands + exit codes",
+      "steps": "validate/run/history/export/review exercised above; validate exit codes 0/non-zero in section A",
+      "expected": "all five commands functional; validate exits 0 on valid, non-zero on invalid",
+      "observed": "all five commands exercised; exit-code behavior verified in section A (9 valid / 14 invalid runs)",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "LIB-01/02/03",
+      "description": "library usable standalone without CLI; no I/O side effects",
+      "steps": "python -c (cwd=/home/mahhew/.hermes/profiles/quality-assurance/cache/scratch/tmph4ic7f1h): import quiz_engine; load_quiz; score_attempt; listdir",
+      "expected": "import works; report.total 2/2 100.0%; breakdowns present; cwd left empty (no files created)",
+      "observed": "rc=0; OK standalone: total {'earned': 2.0, 'possible': 2.0, 'percent': 100.0, 'passed': None} | quiz minimal-valid",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "INTEG-1",
+      "description": "workspace contains pushed commit 7d7c4d5 (HEAD may be later commits)",
+      "steps": "git rev-parse HEAD; git merge-base --is-ancestor 7d7c4d5 HEAD",
+      "expected": "7d7c4d5 is an ancestor of HEAD",
+      "observed": "HEAD=edcdf4c; is_ancestor rc=0",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "INTEG-2",
+      "description": "implementation untouched; new files are QA/run artifacts only",
+      "steps": "git status --porcelain",
+      "expected": "no modifications under src/tests/design; untracked limited to QA/env/docs/results dirs",
+      "observed": "impl mods=[]; other tracked mods=[' M qa/fixtures/README.md', ' M qa/test-plan.md']; unexpected untracked=[]",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "INTEG-3",
+      "description": "QA artifacts + design roadmap landed intact in commit",
+      "steps": "file presence + content spot-checks",
+      "expected": "all True",
+      "observed": "{'qa/test-plan.md': True, 'qa/README.md': True, 'qa/fixtures/README.md': True, 'design/roadmap-v2.md': True, 'fixtures parse (except intentional syntax_error)': True}",
+      "verdict": "pass",
+      "note": ""
+    }
+  ]
+}

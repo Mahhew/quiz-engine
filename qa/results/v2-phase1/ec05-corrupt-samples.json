@@ -1,0 +1,24 @@
+{
+  "samples": {
+    "qa-corrupt-truncated": "{\n  \"session_id\": \"qa-corrupt-truncated\",\n  \"state_version\": 1,\n  \"index\": ",
+    "qa-corrupt-notjson": "NOT JSON AT ALL <<< {{{ broken",
+    "qa-corrupt-list": "[\"session\", 1, 2, 3]"
+  },
+  "observed": {
+    "qa-corrupt-truncated": {
+      "exception": "JSONDecodeError",
+      "is_value_error_subclass": true,
+      "message": "Expecting value: line 4 column 12 (char 75)"
+    },
+    "qa-corrupt-notjson": {
+      "exception": "JSONDecodeError",
+      "is_value_error_subclass": true,
+      "message": "Expecting value: line 1 column 1 (char 0)"
+    },
+    "qa-corrupt-list": {
+      "exception": "AttributeError",
+      "is_value_error_subclass": false,
+      "message": "'list' object has no attribute 'get'"
+    }
+  }
+}
