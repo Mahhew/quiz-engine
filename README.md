@@ -13,7 +13,7 @@ draft 2020-12). Local-first: no database, no network, no external services
 ([ADR-001](design/adr/ADR-001-local-first-file-storage.md)).
 
 **Status:** v1 implementation (blueprint v1) + v2 Phase 1–2 (resumable
-sessions, web frontend) + UI batches P1–P2. CI (ruff + pytest, Python 3.14)
+sessions, web frontend) + UI batches P1–P3. CI (ruff + pytest, Python 3.14)
 green on `main`.
 
 ## Contents
@@ -451,10 +451,14 @@ quiz serve examples/sample_quiz.json    # single quiz file
 quiz serve --host 0.0.0.0 --port 9000   # custom bind
 ```
 
-**Screens:** home (quiz list with Start/Resume), runner (one question at
-a time, one component per question type), review (score, per-category/
-per-section breakdowns, given-vs-expected with explanations), and
-history (past attempts across all quizzes).
+**Screens:** home (quiz list with metadata cards — question count,
+categories, estimated time, pass mark, and last/best score derived from
+the quiz JSON and `results/` attempt records — plus Start/Resume),
+runner (one question at a time, one component per question type),
+review (score, per-category/per-section breakdowns, given-vs-expected
+with explanations, and a **Print study sheet** control whose print CSS
+renders a clean handout: question, your answer, correct answer,
+explanation), and history (past attempts across all quizzes).
 
 **Routes:** `GET /` (quiz list) · `POST /sessions` (start) ·
 `GET /sessions/{id}` (runner) · `POST /sessions/{id}/answer` ·
@@ -510,6 +514,15 @@ off; low/med/high per question, surfaced in review); theme & comfort
 settings (dark mode, text size, reduced motion — cookie-backed client
 preference with an OS prefers-color-scheme first-visit default,
 server-rendered CSS variants, system fonts + inline SVG only).
+
+**P3 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
+UI-11–12): quiz-picker metadata cards on home (question count,
+categories, estimated time from the timing settings, pass mark, and
+last/best score derived from `results/` attempt records — presentation
+only, no schema impact); print-friendly study sheet on review (`@media
+print` CSS renders question, your answer, correct answer, and
+explanation as a clean handout — grayscale-safe verdict cues, chrome
+hidden, complements JSON/CSV export).
 
 ## Image handling
 
@@ -696,12 +709,13 @@ questions, timing expiry modes, seeded reproducibility, and a schema-sync
 guard between the packaged copy and the design contract. Tests use an
 injectable clock (`FakeClock`) for deterministic timing assertions and
 seeded RNGs for shuffle reproducibility. Web-tier tests
-(`tests/test_web.py`, `tests/test_ui_p2.py`) exercise the app factory
-over FastAPI's TestClient: route wiring, session persistence across a
-simulated restart, all eight question-type components, and the P1/P2 UI
-batch behaviors (progress header, hint disclosure, resume banner, score
-bars, review filters, keyboard layer, immediate feedback, navigator +
-flags, confidence rating, theme preferences).
+(`tests/test_web.py`, `tests/test_ui_p2.py`, `tests/test_ui_p3.py`)
+exercise the app factory over FastAPI's TestClient: route wiring,
+session persistence across a simulated restart, all eight
+question-type components, and the P1–P3 UI batch behaviors (progress
+header, hint disclosure, resume banner, score bars, review filters,
+keyboard layer, immediate feedback, navigator + flags, confidence
+rating, theme preferences, metadata cards, print study sheet).
 
 ## Supporting documentation
 

@@ -349,6 +349,69 @@ html[data-theme="dark"] .button.secondary {
 html[data-theme="dark"] .nav-chip { background: var(--card); color: var(--accent); }
 html[data-theme="dark"] .nav-chip.current { background: var(--accent); color: #16161e; }
 
+/* --- UI-11 quiz-picker metadata cards --- */
+.quiz-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.35rem 1.25rem;
+  margin: 0.6rem 0 0.4rem;
+}
+.quiz-meta > div { margin: 0; }
+.quiz-meta dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.quiz-meta dd { margin: 0.1rem 0 0; font-weight: 600; }
+.quiz-meta dd .meta { font-weight: 400; }
+
+/* --- UI-12 print-friendly study sheet ---
+   The review screen prints as a clean handout: question, your answer,
+   correct answer, explanation. Verdicts keep icon + word (never
+   color-only) and chrome (nav, prefs, filters, buttons) is hidden so
+   the sheet reads well in grayscale and on paper. */
+@media print {
+  :root {
+    --text: #000;
+    --muted: #333;
+    --accent: #000;
+    --border: #666;
+    --card: #fff;
+    --bg: #fff;
+  }
+  html[data-theme="dark"] {
+    --text: #000;
+    --muted: #333;
+    --accent: #000;
+    --border: #666;
+    --card: #fff;
+    --bg: #fff;
+  }
+  body { max-width: none; padding: 0; background: #fff; color: #000; }
+  header nav, .prefs-form, .shortcut-help, .skip-link,
+  .filter-bar, .print-actions, .resume-banner, form.start-form { display: none; }
+  header { border-bottom: 2px solid #000; }
+  a { color: #000; text-decoration: underline; }
+  .review-question {
+    border: 1px solid #666;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .quiz-meta { break-inside: avoid; }
+  /* Verdicts stay legible without color: icon + word already present,
+     plus a left-edge weight cue that survives grayscale printing. */
+  .verdict-correct { border-left: 4px solid #000; padding-left: 0.4rem; }
+  .verdict-incorrect { border-left: 4px dashed #000; padding-left: 0.4rem; }
+  .score-bar { border: 1px solid #666; }
+  .score-bar-fill { background: #666; }
+  table { background: #fff; }
+  th, td { border: 1px solid #666; }
+  th { background: #eee; }
+  h1, h2 { break-after: avoid; page-break-after: avoid; }
+}
+
 /* UI-10 polish: native controls (selects, scrollbars) adapt to the
    theme; theme switches ease in when motion is normal (the
    reduced-motion rule above disables transitions). */

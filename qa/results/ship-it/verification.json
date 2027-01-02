@@ -1,0 +1,230 @@
+{
+  "mode": "TestClient (current code)",
+  "quiz_dir": "examples",
+  "session_id": "sess-20270102T011823_1d9a",
+  "total": 44,
+  "passed": 44,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "FLOW healthz",
+      "pass": true,
+      "evidence": "{\"status\":\"ok\"}"
+    },
+    {
+      "check": "FLOW home 200",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW home: quiz card 'Sample Science Quiz'",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW home: WCAG landmarks (header/nav/main)",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW home: skip-link present",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "P2 UI-10 theme/comfort: prefs form + data-* attrs on <html>",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "P2 UI-06 shortcuts: visible shortcut help",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW start: 303 redirect",
+      "pass": true,
+      "evidence": "status=303"
+    },
+    {
+      "check": "FLOW start: session id issued",
+      "pass": true,
+      "evidence": "location=/sessions/sess-20270102T011823_1d9a"
+    },
+    {
+      "check": "P1 UI-03 resume banner (home offers in-progress session)",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW q1 single_select: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='Red Planet'"
+    },
+    {
+      "check": "P1 UI-01 progress header (Question n of N / progressbar)",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW q1 single_select: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW q2 multi_select: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='base SI'"
+    },
+    {
+      "check": "FLOW q2 multi_select: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW q3 true_false: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='Sound travels'"
+    },
+    {
+      "check": "FLOW q3 true_false: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW q4 fill_in_the_blank: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='chemical formula'"
+    },
+    {
+      "check": "FLOW q4 image: <img> with alt text",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW q4 fill_in_the_blank: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW q5 short_answer: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='gas do plants'"
+    },
+    {
+      "check": "P1 UI-02 hint disclosure (<details>/<summary>)",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW q5 short_answer: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW q6 matching: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='Match each element'"
+    },
+    {
+      "check": "FLOW q6 matching: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW q7 ordering: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='smallest to largest'"
+    },
+    {
+      "check": "FLOW q7 ordering: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW q8 numeric: runner renders question",
+      "pass": true,
+      "evidence": "status=200, marker='boiling point'"
+    },
+    {
+      "check": "FLOW q8 numeric: answer accepted",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW finish: auto-finish after last answer (review region)",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW review page 200",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW review: score shown",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW review: by category",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW review: by section",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "P1 UI-04 score-breakdown bars",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "P1 UI-05 review filters (verdict/category/difficulty)",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW review: verdict text not color-only",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "FLOW export json 200",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW export json valid + carries report",
+      "pass": true,
+      "evidence": "keys=['attempt_id', 'quiz_id', 'started_at', 'finished_at', 'seed', 'total']"
+    },
+    {
+      "check": "FLOW export csv 200",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW export csv has header + rows",
+      "pass": true,
+      "evidence": "lines=9"
+    },
+    {
+      "check": "FLOW history 200",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "check": "FLOW history lists the attempt",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "check": "EDGE export-before-finish -> 409",
+      "pass": true,
+      "evidence": "status=409"
+    }
+  ]
+}

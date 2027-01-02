@@ -1,0 +1,9 @@
+question_id,type,category,section,difficulty,given,earned,possible
+q1,single_select,astronomy,Basics,easy,Mars,1.0,1.0
+q2,multi_select,physics,Basics,medium,"metre,second,kilogram",3.0,3.0
+q3,true_false,physics,Basics,easy,true,1.0,1.0
+q4,fill_in_the_blank,chemistry,Core,easy,"[""Water"", ""dihydrogen monoxide""]",2.0,2.0
+q5,short_answer,biology,Core,easy,carbon dioxide,1.0,1.0
+q6,matching,chemistry,Core,medium,"{""Sodium"": ""Na"", ""Iron"": ""Fe"", ""Gold"": ""Au""}",3.0,3.0
+q7,ordering,biology,Advanced,medium,"[""cell"", ""tissue"", ""organ"", ""organ system""]",2.0,2.0
+q8,numeric,physics,Advanced,easy,100.2,1.0,1.0

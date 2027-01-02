@@ -81,6 +81,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                 "quiz": quiz,
                 "path": path.name,
                 "resume": latest_open_session(quiz),
+                "stats": quiz_card_stats(quiz),
             })
         return entries
 
@@ -641,6 +642,53 @@ def _filter_options(quiz: Quiz) -> tuple[list[str], list[str]]:
         if any(q.difficulty == d for q in quiz.questions)
     ]
     return categories, difficulties
+
+
+# --- UI-11 quiz-picker metadata cards ---------------------------------
+# Card metadata is derived, never stored: counts/categories/estimated
+# time come from the quiz JSON, last/best score from the attempt records
+# beside it (results/). Presentation-only — no schema impact.
+
+
+def estimated_time_text(quiz: Quiz) -> str | None:
+    """Human-readable estimated time from a quiz's timing settings.
+
+    per_question budgets scale with the question count; a quiz without
+    timing declares no estimate (None) rather than guessing.
+    """
+    if quiz.timing_mode == "none" or not quiz.timing_seconds:
+        return None
+    seconds = (
+        quiz.timing_seconds * len(quiz.questions)
+        if quiz.timing_mode == "per_question"
+        else quiz.timing_seconds
+    )
+    if seconds >= 60:
+        minutes = f"{seconds / 60:.1f}".rstrip("0").rstrip(".")
+        return f"~{minutes} min"
+    return f"~{seconds:.0f}s"
+
+
+def quiz_card_stats(quiz: Quiz) -> dict[str, Any]:
+    """Derive home-screen card metadata for one quiz (UI-11).
+
+    Question count, distinct categories, estimated time, pass mark, and
+    last/best score from persisted attempt records. Attempt ids embed a
+    timestamp, so ``list_attempts`` order is chronological; malformed or
+    missing attempts degrade to None — the card still renders.
+    """
+    scored = [a for a in list_attempts(quiz) if a.get("percent") is not None]
+    return {
+        "question_count": len(quiz.questions),
+        "categories": sorted(
+            {q.category for q in quiz.questions if q.category}
+        ),
+        "estimated_time": estimated_time_text(quiz),
+        "pass_threshold": quiz.pass_threshold,
+        "attempts": len(scored),
+        "last": scored[-1] if scored else None,
+        "best": max(scored, key=lambda a: a["percent"]) if scored else None,
+    }
 
 
 # --- UI-10 theme & comfort: cookie-backed client preference ----------

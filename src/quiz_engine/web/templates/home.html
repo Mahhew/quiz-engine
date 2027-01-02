@@ -14,11 +14,55 @@
     {% else %}
     <h2>{{ entry.quiz.title }}</h2>
     {% if entry.quiz.description %}<p>{{ entry.quiz.description }}</p>{% endif %}
-    <p class="meta">
-      {{ entry.quiz.questions|length }} questions · {{ entry.quiz.total_points }} points
-      {% if entry.quiz.timing_mode != "none" and entry.quiz.timing_seconds %}· timing: {{ entry.quiz.timing_mode }} {{ entry.quiz.timing_seconds }}s{% endif %}
-      {% if entry.quiz.pass_threshold is not none %}· pass mark {{ entry.quiz.pass_threshold }}{% endif %}
-    </p>
+    {# UI-11 metadata card: derived facts only (quiz JSON + results/
+       attempt records) — labeled text, never color-only signaling. #}
+    <dl class="quiz-meta">
+      <div>
+        <dt>Questions</dt>
+        <dd>{{ entry.stats.question_count }}</dd>
+      </div>
+      {% if entry.stats.categories %}
+      <div>
+        <dt>Categories</dt>
+        <dd>{{ entry.stats.categories | join(", ") }}</dd>
+      </div>
+      {% endif %}
+      {% if entry.stats.estimated_time %}
+      <div>
+        <dt>Estimated time</dt>
+        <dd>{{ entry.stats.estimated_time }}</dd>
+      </div>
+      {% endif %}
+      {% if entry.stats.pass_threshold is not none %}
+      <div>
+        <dt>Pass mark</dt>
+        <dd>{{ (entry.stats.pass_threshold * 100) | round | int }}%</dd>
+      </div>
+      {% endif %}
+      {% if entry.stats.last %}
+      <div>
+        <dt>Last score</dt>
+        <dd>
+          {{ entry.stats.last.percent }}%
+          {% if entry.stats.last.passed is not none %}
+          ({{ "pass" if entry.stats.last.passed else "fail" }})
+          {% endif %}
+        </dd>
+      </div>
+      <div>
+        <dt>Best score</dt>
+        <dd>
+          {{ entry.stats.best.percent }}%
+          {% if entry.stats.attempts > 1 %}<span class="meta">(of {{ entry.stats.attempts }} attempts)</span>{% endif %}
+        </dd>
+      </div>
+      {% else %}
+      <div>
+        <dt>Attempts</dt>
+        <dd>None yet — finish a session to see scores here</dd>
+      </div>
+      {% endif %}
+    </dl>
     {% if entry.resume %}
     {# UI-03 resume-session banner: progress from runtime session state. #}
     <div class="resume-banner">

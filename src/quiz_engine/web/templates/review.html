@@ -12,5 +12,11 @@
 {% else %}
 <p class="meta">Attempt {{ record.attempt_id }} · <a href="/history">Back to history</a></p>
 {% endif %}
+{# UI-12 print study sheet: browser print dialog renders the review as a
+   clean handout (question, your answer, correct answer, explanation) —
+   see the @media print rules in styles.css. #}
+<p class="print-actions">
+  <button type="button" class="secondary" data-print>Print study sheet</button>
+</p>
 {% include "partials/review_body.html" %}
 {% endblock %}
