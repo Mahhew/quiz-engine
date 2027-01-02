@@ -7,8 +7,14 @@
 {% set tot = total if total is defined else 1 %}
 {% set pct = ((pos / tot) * 100) | round | int %}
 <header id="runner-header" class="runner-header" hx-oob="true" aria-label="Quiz progress">
-  <p class="runner-title">{{ quiz.title }}</p>
+  {# BUG-002: a page-level h1 orients screen-reader users; the question
+     itself stays a fieldset/legend inside the swapped region. #}
+  <h1 class="runner-title">{{ quiz.title }}</h1>
   <p class="progress">Question {{ pos }} of {{ tot }}{% if timing_text is defined and timing_text %} · <span class="timing">{{ timing_text }}</span>{% endif %}</p>
+  {# BUG-003: surface the active feedback mode (UI-07) in the orientation
+     header so the test-taker knows when feedback arrives. Undefined
+     feedback_mode degrades to the end-of-quiz wording (v1 default). #}
+  <p class="feedback-mode">{% if quiz.feedback_mode == "immediate" %}Practice mode — feedback after each answer{% else %}Feedback at the end of the quiz{% endif %}</p>
   <div class="progress-track" role="progressbar" aria-valuenow="{{ pos }}" aria-valuemin="0" aria-valuemax="{{ tot }}" aria-label="Question {{ pos }} of {{ tot }}">
     <div class="progress-fill" style="width: {{ pct }}%"></div>
   </div>

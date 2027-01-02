@@ -696,9 +696,9 @@ def quiz_card_stats(quiz: Quiz) -> dict[str, Any]:
 # the server parses it per request and renders matching CSS variants, so
 # preferences survive restarts without any account system (local-first).
 PREFS_COOKIE = "***"
-PREFS_THEMES = ("light", "dark")
+PREFS_THEMES = ("auto", "light", "dark")
 PREFS_TEXTSIZES = ("sm", "md", "lg")
-PREFS_MOTIONS = ("normal", "reduce")
+PREFS_MOTIONS = ("auto", "normal", "reduce")
 
 
 def _parse_prefs(cookie_value: str) -> dict[str, str]:
@@ -707,8 +707,11 @@ def _parse_prefs(cookie_value: str) -> dict[str, str]:
     parts = cookie_value.split("|") if cookie_value else []
     parts = (parts + ["", "", ""])[:3]
     theme, textsize, motion = parts
+    # BUG-004: theme & motion default to "auto" so the OS color-scheme /
+    # reduced-motion media queries drive the look until an explicit
+    # choice is stored; text size keeps a neutral middle default.
     return {
-        "theme": theme if theme in PREFS_THEMES else "light",
+        "theme": theme if theme in PREFS_THEMES else "auto",
         "textsize": textsize if textsize in PREFS_TEXTSIZES else "md",
-        "motion": motion if motion in PREFS_MOTIONS else "normal",
+        "motion": motion if motion in PREFS_MOTIONS else "auto",
     }
