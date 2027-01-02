@@ -151,3 +151,52 @@ def test_bug005_escape_dismisses_help_in_keyboard_layer(client, quiz_dir):
     js = client.get("/static/keyboard.js").text
     assert "Escape" in js
     assert ".shortcut-help" in js
+
+
+# --- Polish round: partial-credit verdict coloring -------------------------
+
+
+def test_partial_credit_verdict_in_feedback(client, quiz_dir):
+    """A partially-correct multi_select answer (partial scoring mode) earns
+    the '◐ Partial credit' verdict; the color is a reinforcing cue only,
+    never the sole signal (polish-round right/wrong coloring)."""
+    (quiz_dir / "partial.json").write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0.0",
+                "id": "partial-credit",
+                "title": "Partial Credit",
+                "description": "Verifies the partial-credit verdict coloring.",
+                "settings": {"pass_threshold": 0.5, "feedback_mode": "immediate"},
+                "questions": [
+                    {
+                        "id": "p1",
+                        "type": "multi_select",
+                        "prompt": "Pick two.",
+                        "options": ["Alpha", "Beta", "Gamma", "Delta"],
+                        "answer": ["Alpha", "Gamma"],
+                        "scoring": {"mode": "partial"},
+                    },
+                    {
+                        "id": "p2",
+                        "type": "true_false",
+                        "prompt": "Confirm.",
+                        "answer": True,
+                    },
+                ],
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    fresh = TestClient(create_app(quiz_dir))
+    session_id = fresh.post(
+        "/sessions", data={"quiz": "partial.json"}, follow_redirects=False
+    ).headers["location"].rsplit("/", 1)[-1]
+    # Select 1 of the 2 correct answers -> normalized = 1/2 = 0.5 (partial).
+    response = fresh.post(
+        f"/sessions/{session_id}/answer", data={"answer": "Alpha"}
+    )
+    assert response.status_code == 200
+    assert "◐ Partial credit" in response.text
+    assert 'class="verdict-partial"' in response.text
