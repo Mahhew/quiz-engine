@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{{ prefs.theme }}" data-textsize="{{ prefs.textsize }}" data-motion="{{ prefs.motion }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/htmx.min.js" defer></script>
   <script src="/static/quiz.js" defer></script>
+  <script src="/static/keyboard.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -18,6 +19,45 @@
         <li><a href="/history">History</a></li>
       </ul>
     </nav>
+    {# UI-10 theme & comfort: cookie-backed client preference; the
+       server-rendered data-* attributes on <html> drive the CSS
+       variants (no JS required — the form works everywhere). #}
+    <form class="prefs-form" method="post" action="/prefs" aria-label="Display preferences">
+      <span class="pref">
+        <label for="pref-theme">Theme</label>
+        <select id="pref-theme" name="theme">
+          <option value="light" {% if prefs.theme == "light" %}selected{% endif %}>Light</option>
+          <option value="dark" {% if prefs.theme == "dark" %}selected{% endif %}>Dark</option>
+        </select>
+      </span>
+      <span class="pref">
+        <label for="pref-size">Text size</label>
+        <select id="pref-size" name="textsize">
+          <option value="sm" {% if prefs.textsize == "sm" %}selected{% endif %}>Small</option>
+          <option value="md" {% if prefs.textsize == "md" %}selected{% endif %}>Medium</option>
+          <option value="lg" {% if prefs.textsize == "lg" %}selected{% endif %}>Large</option>
+        </select>
+      </span>
+      <span class="pref">
+        <label for="pref-motion">Motion</label>
+        <select id="pref-motion" name="motion">
+          <option value="normal" {% if prefs.motion == "normal" %}selected{% endif %}>Normal</option>
+          <option value="reduce" {% if prefs.motion == "reduce" %}selected{% endif %}>Reduced</option>
+        </select>
+      </span>
+      <button type="submit" class="secondary">Apply</button>
+    </form>
+    {# UI-06 visible shortcut help; the "?" key toggles it. #}
+    <details class="shortcut-help">
+      <summary>⌨ Shortcuts (?)</summary>
+      <ul>
+        <li><kbd>1</kbd>–<kbd>9</kbd> select / toggle the nth option (focuses text fields)</li>
+        <li><kbd>Enter</kbd> submit the answer / continue</li>
+        <li><kbd>↑</kbd>/<kbd>↓</kbd> reorder items (ordering questions)</li>
+        <li><kbd>?</kbd> show / hide this help</li>
+      </ul>
+      <p class="meta">Shortcuts complement — never replace — built-in keyboard navigation.</p>
+    </details>
   </header>
   <main id="main">
     {% block content %}{% endblock %}

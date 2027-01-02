@@ -249,3 +249,98 @@ details.hint-disclosure summary {
   align-items: end;
 }
 .filter-bar label { display: block; font-weight: 600; font-size: 0.92rem; }
+
+/* --- UI-06 keyboard shortcut help --- */
+.shortcut-help summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.shortcut-help ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.shortcut-help li { margin: 0.15rem 0; }
+kbd {
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 0.3rem;
+  background: var(--card);
+}
+
+/* --- UI-08 question navigator --- */
+.question-navigator ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.nav-chip {
+  padding: 0.3rem 0.6rem;
+  background: var(--card);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-size: 0.92rem;
+}
+.nav-chip.answered { font-weight: 700; }
+.nav-chip.current {
+  background: var(--accent);
+  color: #fff;
+  border-width: 2px;
+}
+.nav-chip.flagged { border-style: dashed; }
+
+/* --- UI-07 immediate feedback panel --- */
+.feedback-panel { margin: 0.5rem 0; }
+.feedback-verdict { font-size: 1.05rem; }
+.feedback-note { color: var(--muted); margin: 0.35rem 0; }
+
+/* --- UI-09 confidence rating --- */
+fieldset.confidence {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  margin: 0.75rem 0;
+}
+fieldset.confidence legend { font-weight: 600; padding: 0 0.4rem; }
+
+/* --- UI-10 theme & comfort variants --- */
+form.prefs-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  align-items: end;
+}
+form.prefs-form .pref { display: flex; flex-direction: column; gap: 0.15rem; }
+form.prefs-form label { font-weight: 600; font-size: 0.85rem; }
+form.prefs-form select { padding: 0.3rem 0.4rem; }
+
+html[data-textsize="sm"] { font-size: 90%; }
+html[data-textsize="md"] { font-size: 100%; }
+html[data-textsize="lg"] { font-size: 112%; }
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-theme="dark"] {
+  --text: #e8e8f0;
+  --muted: #b8b8cc;
+  --accent: #8ab4f8;
+  --border: #4a4a68;
+  --card: #23233a;
+  --bg: #16161e;
+}
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] select { background: #2a2a44; color: var(--text); }
+html[data-theme="dark"] th { background: #2a2a44; }
+html[data-theme="dark"] button,
+html[data-theme="dark"] .button { background: var(--accent); color: #16161e; }
+html[data-theme="dark"] button.secondary,
+html[data-theme="dark"] .button.secondary {
+  background: var(--card);
+  color: var(--accent);
+}
+html[data-theme="dark"] .nav-chip { background: var(--card); color: var(--accent); }
+html[data-theme="dark"] .nav-chip.current { background: var(--accent); color: #16161e; }

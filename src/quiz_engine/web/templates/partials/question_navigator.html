@@ -1,0 +1,23 @@
+{# UI-08 question navigator: jump to any question before submitting.
+   Status is icon + text (✓/○ answered, ⚑ flagged) — never color-only. #}
+<nav class="question-navigator" aria-label="Question navigator">
+  {% set answered = session.answered_question_ids() %}
+  <ol>
+    {% for q in session.question_order %}
+    {% set current = q.id == question.id %}
+    <li>
+      <form method="post" action="/sessions/{{ session.session_id }}/goto"
+            hx-post="/sessions/{{ session.session_id }}/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="{{ q.id }}">
+        <button type="submit"
+                class="nav-chip{{ ' current' if current }}{{ ' answered' if q.id in answered }}{{ ' flagged' if q.id in session.flags }}"
+                aria-current="{{ 'true' if current else 'false' }}"
+                aria-label="Question {{ loop.index }}: {{ 'answered' if q.id in answered else 'unanswered' }}{{ ', flagged' if q.id in session.flags }}{{ ', current question' if current }}">
+          {{ loop.index }} {{ '✓' if q.id in answered else '○' }}{{ ' ⚑' if q.id in session.flags }}
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>

@@ -1,0 +1,32 @@
+{# UI-07 practice-mode feedback panel: grade + explanation for the
+   question just answered, then continue. Swaps into #question-region. #}
+{% include "partials/runner_header.html" %}
+<div id="question-region" aria-live="polite">
+  {% include "partials/question_navigator.html" %}
+  <div class="feedback-panel">
+    <h2>Question {{ position }} — feedback</h2>
+    <p class="feedback-verdict">
+      {% if grade.correct %}<span class="verdict-correct">✓ Correct</span>
+      {% else %}<span class="verdict-incorrect">✗ Incorrect</span>{% endif %}
+      — {{ (grade.normalized * question.possible_points) | round(1) }} of
+      {{ question.possible_points }} points
+    </p>
+    {% if grade.feedback %}
+    <p class="feedback-note">{{ grade.feedback }}</p>
+    {% endif %}
+    {% if question.explanation %}
+    <p class="feedback-note"><strong>Why:</strong> {{ question.explanation }}</p>
+  {% endif %}
+    <form method="post" action="/sessions/{{ session.session_id }}/advance"
+          hx-post="/sessions/{{ session.session_id }}/advance"
+          hx-target="#question-region" hx-swap="outerHTML">
+      <p class="actions">
+        {% if session.is_finished %}
+        <button type="submit">See results</button>
+        {% else %}
+        <button type="submit">Next question</button>
+        {% endif %}
+      </p>
+    </form>
+  </div>
+</div>

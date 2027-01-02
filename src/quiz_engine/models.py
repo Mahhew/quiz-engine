@@ -182,6 +182,8 @@ class Quiz:
     timing_mode: str = "none"  # none | per_question | per_quiz
     timing_seconds: float | None = None
     on_missing_image: str = "warn"  # warn | strict
+    feedback_mode: str = "end"  # end | immediate (settings.feedback_mode, UI-07)
+    confidence: bool = False  # opt-in confidence rating (settings.confidence, UI-09)
     source_path: Path | None = None  # quiz file location (image resolution)
     load_warnings: list[str] = field(default_factory=list)
 
