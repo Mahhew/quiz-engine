@@ -507,8 +507,8 @@ jump before submit — additive session-state keys only, quiz format
 untouched); optional confidence rating via `settings.confidence` (default
 off; low/med/high per question, surfaced in review); theme & comfort
 settings (dark mode, text size, reduced motion — cookie-backed client
-preference, server-rendered CSS variants, system fonts + inline SVG
-only).
+preference with an OS prefers-color-scheme first-visit default,
+server-rendered CSS variants, system fonts + inline SVG only).
 
 ## Image handling
 

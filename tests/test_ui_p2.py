@@ -267,6 +267,20 @@ def test_ui10_invalid_prefs_degrade_to_defaults(client, quiz_dir):
     assert response.cookies.get(PREFS_COOKIE) == "light|md|normal"
 
 
+def test_ui10_first_visit_follows_system_theme(client, quiz_dir):
+    """No cookie -> inline script prefers the OS theme before paint."""
+    response = client.get("/")
+    assert "prefers-color-scheme" in response.text
+    assert "quiz_prefs" in response.text  # cookie wins when present
+
+
+def test_ui10_color_scheme_css(client, quiz_dir):
+    """Native controls adapt: color-scheme per theme variant."""
+    response = client.get("/static/styles.css")
+    assert "color-scheme: light" in response.text
+    assert "color-scheme: dark" in response.text
+
+
 # --- Library-level additions (schema / session / scoring) -----------------
 
 
