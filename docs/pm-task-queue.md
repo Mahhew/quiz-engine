@@ -125,3 +125,13 @@
 **Pre-release gate:** CI had been red on `main` (3 consecutive runs) from 4 ruff findings in QA evidence files (`qa/results/ship-it/ship_it_demo_path_tc.py` I001; `qa/results/v2-phase1/reverify_driver.py` EXE001, PLW1510, F841). Fixed in place per ruff suggestions (sorted imports; driver made executable + `check=False`; removed unused local) rather than excluding `qa/results/**` from ruff config — evidence snapshots should still be lint-clean, and config exclusions churn lint scope for future batches.
 
 **Release actions:** lint-fix PR merged to `main` → CI green → annotated tag `v0.3.0` on the green `main` commit → tag pushed → GitHub release `v0.3.0` created from the finalized notes (published, not draft). Deployed service `quiz-engine` (127.0.0.1:8000) was NOT restarted for the release cut; it already serves the P2/P3 build.
+
+## Post-release polish — user feedback (live demo testing)
+
+**Context:** the user tested the live v0.3.0 demo (http://127.0.0.1:8000) ahead of the investor meeting and gave three items.
+
+1. **Defect — theme & comfort selectors:** verbatim, *"Light mode, text size selector does not work."* The P2 UI-10 theme layer is not applying light-mode / text-size changes. → **Engineer** (fix): root-cause the form → cookie → server-render → CSS chain; both must apply and persist across reloads; dark mode + reduced-motion keep working. Dispatched `proc_1117ac19cf62`.
+2. **Enhancement — right/wrong coloring:** verbatim, *"Add coloring when question is right/wrong."* Color the verdict indicators (green correct / red incorrect / amber partial) in practice-mode instant feedback AND review verdicts; keep icon + word labels (WCAG never-color-only — color reinforces, never replaces). → **Engineer** (same branch, `fix/theme-color-feedback`).
+3. **Question — confidence selector:** the user asked its purpose. Answered by PM: it captures metacognition to focus study (confident+wrong = misconception to revisit; unsure+wrong = gap to study; unsure+right = shaky, reinforce), surfaced in review; opt-in (`settings.confidence`) and score-neutral. Possible follow-up pending user direction: make it more prominent / surface confidence insights directly in review, or drop it if it isn't landing.
+
+**Routing:** Engineer builds (fix + coloring) on `fix/theme-color-feedback`; QA verifies (theme persistence + coloring accessibility). The minor/a11y backlog (#5, #12–14) remains the natural next batch after this lands.
