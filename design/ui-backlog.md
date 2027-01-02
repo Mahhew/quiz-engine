@@ -224,3 +224,68 @@
 ## Process note (living doc)
 
 New ideas are appended with the next UI-nn ID, checked against `schema-evolution-policy.md` (additive 1.x), scoped S/M/L, and re-prioritized in place. Drafts are committed on the working branch; PM sweeps to main at merge time. No PM approval needed to draft; batches are reported as short summaries. Batch 3 (UI-21…UI-32) builds directly on the just-implemented P2 layer (shortcuts, practice mode, flags/navigator, confidence, themes) and the open P3 items UI-11/UI-12; its IDs deliberately continue past batch 2's range (UI-13…UI-20, PR #4 in flight) so the two in-flight branches merge without ID collisions.
+---
+
+## Batch 4 (UI-33…UI-41) — drafted 2027-01-02
+
+**Batch theme: reach and authoring.** Batches 1–3 deepened the single-take experience (orientation, feedback, practice, review). Batch 4 widens the product: working on any screen, at library scale, and making it easy to grow the quiz collection — while staying additive 1.x and local-first. Grounding: current CSS has no width breakpoints (desktop-first layout despite the viewport meta); home is an unfiltered list that degrades past ~10 quizzes; authoring is hand-written JSON only; `results/` attempt records (including per-question `time_seconds`) are collected but under-analyzed; the defect-fix batch (BUG-002…005: auto theme, partial-credit verdict coloring) shipped, so theme/a11y foundations are solid.
+
+### P1 — quick wins
+
+#### UI-33 · Responsive/mobile layout — **P1, M — proposed**
+- **What:** Width breakpoints so every screen works on a phone: quiz cards stack single-column, runner controls become thumb-reach (sticky bottom action bar), the question navigator collapses into a toggleable sheet, and tables (review, history) switch to stacked card rows under ~640px. CSS-only additions on top of the existing layout; no markup restructuring required.
+- **UX problem:** The layout is desktop-first today — on a phone, long option lists, the navigator chips, and wide review tables overflow or require pinch-zoom, blocking the most portable self-hosted use case (study on a phone against a home-server).
+- **Schema impact:** None — presentation/CSS only.
+- **Cost/lock-in:** None (plain CSS media queries; no framework, no CDN).
+
+#### UI-34 · Quiz-library search & filter — **P1, S — proposed**
+- **What:** A search box plus filter chips (category, difficulty, tags) on the home library, htmx-driven with server-side filtering — the same pattern already proven by the UI-05 review filters, applied to quiz selection. Results stay keyboard-operable and announce via the existing live-region pattern.
+- **UX problem:** Home is a flat list that scales poorly: past ~10 quizzes, finding "the hard biology one" means scanning every card; search/filter turns the library into a browsable collection.
+- **Schema impact:** None — filters derive from existing quiz metadata (`title`, `category`, `tags`, `difficulty`).
+- **Cost/lock-in:** None (reuses the UI-05 htmx filtering pattern).
+
+### P2 — valuable, moderate effort
+
+#### UI-35 · Item analytics panel — **P2, M — proposed**
+- **What:** A per-item analysis view (roadmap 2.5, scoped down): across accumulated `results/` attempts, show each question's difficulty (p-value = share correct), mean time spent, and attempt count `n`, sortable by weakest/hardest; server-rendered table with the standard low-`n` caveat ("based on N attempts"). Analysis-only — no engine changes.
+- **UX problem:** Aggregate scores hide which individual questions are hard or slow; authors and motivated learners can't tell whether a quiz needs rework or which items to drill (feeds UI-25/UI-28 naturally).
+- **Schema impact:** None — derived entirely from existing attempt records; quiz format untouched.
+- **Cost/lock-in:** None (pure read-side aggregation over `results/`).
+
+#### UI-36 · Quiz authoring scaffold — **P2, M — proposed**
+- **What:** A "start a new quiz" helper that generates a schema-valid starter JSON from a template choice (e.g., "mixed 8 types", "quick 5-question", "flashcard-style true/false + short answer"), pre-filling common fields (`points`, `category`, `difficulty` placeholders) and running it through `quiz validate` before saving. JSON stays the source of truth; the scaffold is a starting point, not an editor (full authoring GUI remains roadmap 2.4).
+- **UX problem:** Hand-writing quiz JSON is the highest barrier in the product; a validated scaffold lowers it from blank file to editable skeleton in one step and demonstrates the 1.x contract in practice.
+- **Schema impact:** None — output conforms to the existing 1.x schema; no new fields.
+- **Cost/lock-in:** None (templates are static JSON + the existing validator).
+
+#### UI-37 · CSV/Markdown quiz import — **P2, M — proposed**
+- **What:** An import path that converts a simple CSV (question, type, options, answer, category…) or Markdown outline (headings = questions, bullets = options) into a schema-valid 1.x quiz file, with a preview step and `quiz validate` error reporting before writing. Import is additive: it produces standard quiz JSON, never a new format.
+- **UX problem:** Authors with content in spreadsheets or notes currently must hand-transcribe to JSON; a forgiving import path (with validation feedback) makes bulk quiz creation realistic.
+- **Schema impact:** None — import targets the existing 1.x schema; quiz format unchanged.
+- **Cost/lock-in:** None (stdlib csv/markdown parsing; no external service).
+
+#### UI-38 · Review pacing visualization — **P2, S — proposed**
+- **What:** In review, a compact per-question pacing strip using the already-recorded `time_seconds`: earned-vs-time dots or bars (fast+wrong vs slow+right highlighted), server-rendered like the UI-04 score bars, with a one-line takeaway (e.g., "q3–q5 took 3× the median time").
+- **UX problem:** Timing data is collected per question but never surfaced; pacing insight ("rushed the middle section") is a cheap, high-value study signal that complements score breakdowns.
+- **Schema impact:** None — uses existing `time_seconds` on report question rows.
+- **Cost/lock-in:** None (CSS/SVG only; no chart library).
+
+### P3 — later / conditional
+
+#### UI-39 · Favorites / pinned quizzes — **P3, S — proposed**
+- **What:** A pin toggle on home quiz cards that floats pinned quizzes to the top (with a "Pinned" chip); preference stored as a tiny local runtime file beside `results/` (or cookie), consistent with the local-first rule that preferences are runtime data, not quiz format.
+- **UX problem:** Regulars revisit a core set of quizzes; pinning removes repeated scrolling through the full library and gives the home screen a persistent "my quizzes" layer.
+- **Schema impact:** None — runtime preference file/cookie; quiz format untouched.
+- **Cost/lock-in:** None (plain JSON on disk per ADR-001).
+
+#### UI-40 · Large-library performance — **P3, M — proposed**
+- **What:** Scale hardening for big collections and long histories: lazy-load question images (`loading="lazy"`), paginate the history screen (page + size controls, htmx), and cap the home render with "show more" beyond ~25 quizzes. All presentation/performance work; no engine or schema changes.
+- **UX problem:** Unbounded lists and full-size image loads degrade home/history on large libraries or years of attempt records; lazy loading and pagination keep the local-first app snappy without new infrastructure.
+- **Schema impact:** None — read-side presentation only.
+- **Cost/lock-in:** None (native lazy-loading + htmx pagination patterns already vendored).
+
+#### UI-41 · High-contrast theme variant — **P3, S — proposed**
+- **What:** Extend the UI-10 preference row with a "contrast" theme value (higher-contrast text/border tokens, thicker focus rings) alongside light/dark/auto — an additive cookie value with server-rendered CSS variants, verified against WCAG 2.1 AA contrast ratios in both color schemes.
+- **UX problem:** Light/dark/auto cover mood but not visibility needs; low-vision users benefit from an explicit high-contrast option beyond the AA baseline, completing the comfort-setting trio (theme, size, motion → theme variants).
+- **Schema impact:** None — additive value in the existing prefs cookie (runtime preference), not quiz format.
+- **Cost/lock-in:** None (CSS custom-property variants only).
