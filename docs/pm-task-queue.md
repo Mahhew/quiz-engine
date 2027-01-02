@@ -61,3 +61,13 @@
 ## Next slice — Engineer: P2 UI batch (`feat/ui-p2`, branch from `main`)
 
 **Directive (user):** continue the work. **Slice assigned:** the P2 batch from `design/ui-backlog.md` — UI-06 keyboard shortcut layer, UI-07 practice mode (instant feedback), UI-08 flag-for-review + question navigator, UI-09 optional confidence rating, UI-10 theme & comfort settings. Build per each backlog entry's scope/schema-impact notes; UI-07/08/09 carry additive schema/session-state changes that must fit `design/schema-evolution-policy.md` (1.x additive rules; defaults preserve v1 behavior). Constraints: htmx-driven, WCAG 2.1 AA, vendored JS only (no CDN), web layer renders only (no scoring/timing/session reimplementation). Suite must stay green + tests added for new behavior; README web section + backlog statuses updated as part of done. PR back into `main` per CONTRIBUTING.md; QA verifies after the build lands. Note: the deployed service runs on port 8000 — test via TestClient or a different port; do not stop/restart the service during the build.
+
+## Day-2 restart — full team utilization (user directive: "make sure you have full utilization of your team")
+
+**Context:** overnight the team landed the web frontend on `main` (PR #2 merged, `32f0827`), v2 local deployment docs + P2 assignment (PR #3 merged, `99008ad`); deployment is a systemd user service `quiz-engine` (`quiz serve`, 127.0.0.1:8000, auto-restart, enabled at login; runbook `docs/operations.md` § Local deployment (v2)). Tree clean on `main`.
+
+**Assignments dispatched (PM coordinating; each role owns its lane):**
+- **Engineer** — build the P2 UI batch (UI-06…UI-10) on `feat/ui-p2` from `main`; PR back into `main`.
+- **Architect** — continue the UI-ideation stream (next backlog batch) + P2 design notes (`design/p2-ui-notes.md`) on `docs/ui-ideation` from `main`.
+- **QA** — formal verification of the merged web tier + P1 batch on `main` + P2 test-plan draft (`qa/v2-p2-test-plan.md`).
+- **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`.
