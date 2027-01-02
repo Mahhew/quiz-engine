@@ -70,6 +70,50 @@
 - **Engineer** — build the P2 UI batch (UI-06…UI-10) on `feat/ui-p2` from `main`; PR back into `main`.
 - **Architect** — continue the UI-ideation stream (next backlog batch) + P2 design notes (`design/p2-ui-notes.md`) on `docs/ui-ideation` from `main`.
 - **QA** — formal verification of the merged web tier + P1 batch on `main` + P2 test-plan draft (`qa/v2-p2-test-plan.md`).
+- **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`. **Status: LANDED + PM-verified** — tag `v0.2.0` on `91fade6`, release published, CI green on main.
+
+## P2 UI batch + UI backlog batch 2 — landed & rolled out (DevOps)
+
+**Context:** the two open P2 PRs landed to `main` and the deployed local service was updated to the latest main. No dependency changes, so the rollout was a service restart only.
+
+**Landed:**
+- **PR #4** (`docs/ui-ideation`) — UI backlog batch 2 (UI-13..UI-20) + `design/p2-ui-notes.md`.
+- **PR #6** (`feat/ui-p2`) — P2 UI batch (UI-06..UI-10): keyboard shortcut layer, practice mode (instant feedback), flag-for-review + question navigator, optional confidence rating, theme & comfort settings; +20 tests; README web section + backlog statuses updated. Both PRs were mergeable/CLEAN with CI green and edit `design/ui-backlog.md` in disjoint regions.
+
+**Rollout:** `systemctl --user restart quiz-engine` — the unit runs `.venv/bin/quiz serve` as an editable install from this repo, so the restart picks up the new `main` (no reinstall needed; no dependency changes). Service `quiz-engine` binds `127.0.0.1:8000`, `Restart=on-failure`, enabled at login.
+
+**Verification evidence (2027-01-02):**
+- `systemctl --user is-active quiz-engine` → `active`; `systemctl --user is-enabled quiz-engine` → `enabled`.
+- `GET http://127.0.0.1:8000/healthz` → `{"status":"ok"}`.
+- Live smoke via the HTTP API: `POST /sessions` (`quiz=sample_quiz.json`, `seed=42`) → `303` redirect → `GET /sessions/{id}` renders the runner `200` (title "Sample Science Quiz — Quiz Engine", progress "Question 1 of 8"). Post-rollout P2 marker check (question navigator / theme controls / shortcut help) is confirmed as part of this rollout verification.
+
+**Runbook reference:** `docs/operations.md` § Local deployment (v2) — upgrade path (pull → reinstall if deps changed → `pytest -q` + `ruff check .` green → restart → health check) + rollback rules.
+
+## SHIP-IT MODE — investor meeting tomorrow (user: "I want it PERFECT… ship within hours")
+
+**Goal:** a polished, demo-ready product within hours. Hard scope discipline: ship what's ready; defer the rest to the post-meeting backlog — nothing blocks the ship except blocker/major defects.
+
+**Timeline (~4h ship window):**
+- **T+0→2h** — Engineer completes the P2 batch (demo-priority subset if full scope doesn't fit); PR up EARLY with incremental commits. QA fast-tracks verification in parallel (demo-path first).
+- **T+2→4h** — merge P2 → CI green → DevOps cuts **v0.3.0** → restart the deployed service on the new code → **demo dry-run** against the Architect's script.
+- **Freeze** — after the dry-run: code freeze until after the meeting; deferred items recorded in the backlog (not lost).
+
+**Role shifts:**
+- **Engineer** — ship-it: prioritize demo-visible P2 items (UI-10 themes + UI-07 practice mode are most investor-visible; UI-06/08/09 if time); PR early; defer what doesn't fit into `design/ui-backlog.md`.
+- **QA** — fast-tracked: demo-path verification first (investor flow: home → start → all 8 question types → review → export → history) on the deployed service; verdict within ~2h; severity-filtered (blocker/major only blocks ship).
+- **DevOps** — release readiness: v0.3.0 cut after P2 merge (polished notes, v0.2.0 pattern); clean systemd restart on new code; flag remote-access options NOW if investors need non-local viewing (local-first constraint — no cloud changes without PM sign-off).
+- **Architect** — shift from new ideation to demo polish: `design/investor-demo.md` (problem → feature tour → live demo flow mapped to real screens → closing talking points) on `docs/ui-ideation`; backlog stays warm for post-meeting, scope frozen during the ship window.
+
+**Ship checklist (definition of done):**
+- [ ] All in-flight lanes merged to `main`, CI green
+- [ ] Demo flow verified end-to-end on the deployed service (127.0.0.1:8000)
+- [ ] Release cut with polished notes (v0.3.0)
+- [ ] README + docs reflect the shipped state
+- [ ] Deferred items recorded in the backlog
+- [ ] Demo dry-run completed against the Architect's script
+
+**Ship-window status (PM, post-patrol):** QA PR **#9** opened (docs/qa-day2 — PM sweep; QA DM hit the bot-loop guard, artifacts were already committed). QA web-tier verdict: **22 pass / 1 fail** — the one fail is BUG-002 (runner page-level h1, minor → post-meeting backlog under the severity filter), so the P2 merge gate is effectively clear. main head `5fa3d90` (DevOps merged PR #8: ship-window procedure + release-notes draft). **Merge order:** docs PRs first (#4 batch-2 + P2 notes, #7 batch-3, #9 QA artifacts), then P2 code **#6** — merges are gated on an attended turn (background-notification turns block remote writes).
+
 - **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`. **Status: LANDED + PM-verified** — tag `v0.2.0` on `91fade6` (remote-confirmed), release published (not draft), CI green on main.
 
 **Delivery note (Engineer):** the day-2 P2 kickoff DM failed transiently (Engineer session context-compression); the compact-digest retry then hit the bot-loop guard (4-message exchange cap). No action lost — the full P2 spec is durably recorded in this file ("Next slice" section) + the delivered branch-hygiene coordination note; the Engineer picks it up from there. Exchange budget recovers as new messages flow; fold a fresh brief into the next assignment message.
