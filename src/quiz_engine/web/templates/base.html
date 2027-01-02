@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Quiz Engine{% endblock %}</title>
   <link rel="stylesheet" href="/static/styles.css">
+  <script>
+    /* UI-10 first-visit theme: the prefs cookie wins when set; otherwise
+       follow the OS prefers-color-scheme before first paint. The
+       server-rendered data-* defaults stay as the no-JS fallback. */
+    (function () {
+      var m = document.cookie.match(/(?:^|;\s*)quiz_prefs=([^;]*)/);
+      var t = m ? decodeURIComponent(m[1]).split("|")[0] : "";
+      if (t !== "light" && t !== "dark") {
+        t = (window.matchMedia &&
+             window.matchMedia("(prefers-color-scheme: dark)").matches)
+          ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <script src="/static/htmx.min.js" defer></script>
   <script src="/static/quiz.js" defer></script>
   <script src="/static/keyboard.js" defer></script>

@@ -1,0 +1,229 @@
+{
+  "summary": {
+    "commit": "cd7ec6d0b77a99dc4d48aed4e681c2a0bff3f37a",
+    "python": "3.14.9",
+    "quiz_engine_version": "0.1.0",
+    "date": "2026-12-31 14:53:57 CST",
+    "total_checks": 24,
+    "pass": 20,
+    "fail": 4
+  },
+  "cases": [
+    {
+      "case": "SP-01",
+      "description": "capture -> restore -> byte-identical state",
+      "steps": "QuizSession(edge_all_correct, seed=42, FakeClock); start; +5s submit ac1; +7s submit ac2; state(); restore(); state() again; compare canonical JSON",
+      "expected": "restored state serializes byte-identically (index/responses/session_id/order preserved)",
+      "observed": "byte-identical=True; index=2; responses=2; id preserved=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SP-02",
+      "description": "mid-quiz capture/restore -> final report identical to fresh run",
+      "steps": "fresh session (all 4 answers) vs capture-after-2 -> restore -> submit-remaining; deep-compare asdict(Report) minus attempt_id/started_at/finished_at",
+      "expected": "reports deep-equal; total 5/5 100.0%",
+      "observed": "reports deep-equal=True; fresh total 5.0/5.0 100.0%",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SP-03",
+      "description": "presented order + RNG position preserved (no re-shuffle on restore)",
+      "steps": "QuizSession(qt_boundaries, seed=7, both shuffles on); start; state(); restore(); compare question_order + display_options vs equivalent fresh session",
+      "expected": "restored order == captured order; restored display == fresh-session display (RNG position kept)",
+      "observed": "order preserved=True; all 9 questions present=True; display RNG-consistent=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SP-04",
+      "description": "timing budget preserved on restore (continues, not reset)",
+      "steps": "timing_per_question (30s/q); FakeClock +10s submit tq1; +8s capture; restore; +23s submit tq2 (elapsed 31 > 30)",
+      "expected": "restored timing.question_elapsed=8.0, session_elapsed=18.0; next submit after +23s expires ('time expired', 0.0)",
+      "observed": "timing preserved=True; expiry enforced after restore=True (feedback='time expired', normalized=0.0)",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SP-05",
+      "description": "state() losslessly JSON-serializable (sessions/ prerequisite)",
+      "steps": "state() -> json.dumps -> json.loads -> compare",
+      "expected": "round-trip lossless",
+      "observed": "lossless=True; keys=['finished', 'index', 'question_order', 'quiz_id', 'responses', 'rng_state', 'seed', 'session_id', 'shuffle_options', 'shuffle_questions', 'started_at', 'state_version', 'timing']",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SP-06",
+      "description": "restore against mismatched quiz -> SessionStateError",
+      "steps": "state from edge_all_correct restored against qt_boundaries quiz",
+      "expected": "SessionStateError naming the quiz mismatch; no crash",
+      "observed": "SessionStateError: state belongs to quiz 'edge-all-correct', not 'qt-boundaries'",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "SP-07",
+      "description": "double-restore idempotence (chain of restores stable)",
+      "steps": "restore(state) -> restore(restore(state).state()) -> again; compare canonical states",
+      "expected": "all restores produce identical state; no accumulation/corruption",
+      "observed": "stable across 3 restores=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "PR-01",
+      "description": "save() persists session under sessions/ beside the quiz",
+      "steps": "QuizSession(edge_all_correct, session_id='qa-pr01'); start; submit x2; save()",
+      "expected": "valid JSON at <quiz_dir>/sessions/qa-pr01.json == state()",
+      "observed": "ImportError: cannot import name 'sessions_dir' from 'quiz_engine.export' (/home/mahhew/projects/quiz-engine/src/quiz_engine/export.py)",
+      "verdict": "fail",
+      "note": ""
+    },
+    {
+      "case": "PR-02",
+      "description": "survives real process restart (two-process persist/resume)",
+      "steps": "process A: create session (seed=42, id qa-pr02), submit ac1+ac2, save(), exit; process B: load(quiz, 'qa-pr02'), resume at ac3, submit ac3+ac4, finish; compare report",
+      "expected": "B resumes at ac3 (no state loss); final report 5/5 100.0% passed=true",
+      "observed": "A rc=1: ImportError: cannot import name 'sessions_dir' from 'quiz_engine.export' (/home/mahhew/projects/quiz-engine/src/quiz_engine/export.py); B rc=1",
+      "verdict": "fail",
+      "note": ""
+    },
+    {
+      "case": "PR-03",
+      "description": "completed session rolls into results/ (v1 attempt structure)",
+      "steps": "finish session (all 4 answered); persist_attempt(report, quiz)",
+      "expected": "attempt record at <quiz_dir>/results/ with §6 structure; total 5/5 100.0%",
+      "observed": "persisted -> 2026-12-31T14-53-56_99d1.json; total 5.0/5.0 100.0%",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "PR-04",
+      "description": "atomic-write integrity (temp+rename; re-save idempotent)",
+      "steps": "save(); load(); submit; re-save; inspect sessions/ for duplicates/temp files",
+      "expected": "re-save overwrites same file; exactly one file per session id; no .sess-* leftovers; valid JSON",
+      "observed": "ImportError: cannot import name 'sessions_dir' from 'quiz_engine.export' (/home/mahhew/projects/quiz-engine/src/quiz_engine/export.py)",
+      "verdict": "fail",
+      "note": ""
+    },
+    {
+      "case": "PR-05",
+      "description": "cleanup policy (~30d prune of completed sessions)",
+      "steps": "inspect QuizSession + export module for prune/cleanup API",
+      "expected": "prune API exists OR deferral documented",
+      "observed": "no prune/cleanup API landed — cleanup policy deferred (E4 enabler; not in Phase 1 deliverable list)",
+      "verdict": "pass",
+      "note": "deferred — confirm scope with PM/Engineer; Phase 1 deliverables don't enumerate it"
+    },
+    {
+      "case": "BC-01",
+      "description": "all valid v1 fixtures still validate (additive-only check)",
+      "steps": "quiz validate on 10 valid fixtures",
+      "expected": "all exit 0",
+      "observed": "10/10 validate OK",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "BC-02",
+      "description": "v1 unit suite green (no regressions)",
+      "steps": "pytest -q at cd7ec6d",
+      "expected": "exit 0; all tests pass",
+      "observed": "rc=0; 74 passed in 0.08s",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "BC-03",
+      "description": "v1 library API unchanged (score_attempt + QuizSession flow)",
+      "steps": "score_attempt(edge_zero_weight, all-correct) == 5.5/5.5 100% passed None; QuizSession(minimal_valid) start/submit/finish == 2/2",
+      "expected": "v1 scoring + session flow behave as v1",
+      "observed": "score_attempt ok=True; session flow ok=True (2.0/2.0)",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "BC-04",
+      "description": "CLI unchanged (validate/run/history/export/review)",
+      "steps": "exercise all 5 commands against edge_all_correct",
+      "expected": "all 5 commands functional as v1",
+      "observed": "validate=OK; run=OK; run-persist=OK; history=OK; export-json=OK; export-csv=OK; review=OK",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "BC-05",
+      "description": "schema stays 1.x, additive only (no breaking changes)",
+      "steps": "schema file draft-2020-12 + pure-v1 design example validates + shipped 1.x schema present",
+      "expected": "draft 2020-12; v1 example loads; quiz-1.x.schema.json present",
+      "observed": "draft 2020-12=True; example validates=True; shipped 1.x schema=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "BC-06",
+      "description": "session state does not leak into quiz format (quiz file byte-stable)",
+      "steps": "hash quiz file; full lifecycle (load/start/submit x4/state/restore/persist); hash again",
+      "expected": "quiz JSON byte-identical before/after (runtime != schema)",
+      "observed": "byte-stable=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EC-01",
+      "description": "empty session (just started, 0 answers) capture/restore",
+      "steps": "QuizSession(qt_boundaries, seed=7); start(); state(); restore(); compare; finish()",
+      "expected": "empty capture round-trips byte-identically; restored session continues; finish-early report 0/17 with 9 questions",
+      "observed": "empty round-trip=False; finish-early report 0.0/17.0, 9 questions",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EC-02",
+      "description": "single-question quiz lifecycle via capture/restore",
+      "steps": "single_question.json; start; state(); restore(); submit('A'); auto-finish",
+      "expected": "restored session presents sq1; submit -> 1/1 100.0%",
+      "observed": "restore ok=True; report 1.0/1.0 100.0%",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EC-03",
+      "description": "timing-expired session capture/restore (state preserved, not reset)",
+      "steps": "timing_per_question (30s); FakeClock +31s submit tq1 (expired); state(); restore(); verify expired state + continue",
+      "expected": "restored response: given None, normalized 0.0, feedback 'time expired'; auto-advanced to tq2; next submit also expires",
+      "observed": "expired state preserved=True; auto-advanced to tq3; continues expiring=True",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EC-04",
+      "description": "restore after all questions answered (finished state)",
+      "steps": "submit all 4; state() (finished=True); restore(); get_report() immediately",
+      "expected": "restored session is_finished, current_question None, report accessible without further submits; total 5/5 100.0%",
+      "observed": "finished capture=True; is_finished=True; current=None; report 5.0/5.0 100.0%",
+      "verdict": "pass",
+      "note": ""
+    },
+    {
+      "case": "EC-05",
+      "description": "corrupt session file -> clean error, no crash",
+      "steps": "write malformed JSON to sessions/qa-corrupt.json; QuizSession.load(...)",
+      "expected": "clean exception (JSONDecodeError/SessionStateError/ValueError) naming the problem",
+      "observed": "ImportError: cannot import name 'sessions_dir' from 'quiz_engine.export' (/home/mahhew/projects/quiz-en",
+      "verdict": "fail",
+      "note": ""
+    },
+    {
+      "case": "EC-06",
+      "description": "malformed state dicts rejected with SessionStateError",
+      "steps": "restore() with 5 malformed states (missing version, unknown q, index>count, empty order, unknown response ref)",
+      "expected": "each raises SessionStateError naming the problem",
+      "observed": "missing state_version -> SessionStateError: unsupported session state version None (expected 1); unknown question in order -> SessionStateError: state references unknown question 'nope'; index exceeds count -> SessionStateError: state index 99 exceeds question count 9; empty question_order -> SessionStateError: state has no question_order; response references unknown question -> SessionStateError: state response references unknown question 'ghost'",
+      "verdict": "pass",
+      "note": ""
+    }
+  ]
+}

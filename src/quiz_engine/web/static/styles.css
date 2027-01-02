@@ -291,6 +291,10 @@ kbd {
 .feedback-panel { margin: 0.5rem 0; }
 .feedback-verdict { font-size: 1.05rem; }
 .feedback-note { color: var(--muted); margin: 0.35rem 0; }
+.feedback-question { font-weight: 600; margin: 0.5rem 0 0.25rem; }
+.feedback-answers { margin: 0.4rem 0 0.6rem; }
+.feedback-answers dt { font-weight: 700; float: left; clear: left; margin-right: 0.4rem; }
+.feedback-answers dd { margin: 0 0 0.25rem; }
 
 /* --- UI-09 confidence rating --- */
 fieldset.confidence {
@@ -344,3 +348,12 @@ html[data-theme="dark"] .button.secondary {
 }
 html[data-theme="dark"] .nav-chip { background: var(--card); color: var(--accent); }
 html[data-theme="dark"] .nav-chip.current { background: var(--accent); color: #16161e; }
+
+/* UI-10 polish: native controls (selects, scrollbars) adapt to the
+   theme; theme switches ease in when motion is normal (the
+   reduced-motion rule above disables transitions). */
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-motion="normal"] body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
