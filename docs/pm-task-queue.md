@@ -117,3 +117,11 @@
 - **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`. **Status: LANDED + PM-verified** — tag `v0.2.0` on `91fade6` (remote-confirmed), release published (not draft), CI green on main.
 
 **Delivery note (Engineer):** the day-2 P2 kickoff DM failed transiently (Engineer session context-compression); the compact-digest retry then hit the bot-loop guard (4-message exchange cap). No action lost — the full P2 spec is durably recorded in this file ("Next slice" section) + the delivered branch-hygiene coordination note; the Engineer picks it up from there. Exchange budget recovers as new messages flow; fold a fresh brief into the next assignment message.
+
+## Release record — v0.3.0 (DevOps, shipped)
+
+**Context:** ship-window release cut on `main` per the ship-window procedure (PR #8) and finalized notes `docs/release-notes-v0.3.0.md` (`8967fb6`). Feature summary: web frontend (`quiz serve`, P1) + P2/P3 UI batches (shortcut layer, practice mode, flag-for-review navigator, confidence rating, theme & comfort, metadata cards, print study sheet) + QA verification artifacts (web-tier verdict 22/23 pass; BUG-002 minor → backlog).
+
+**Pre-release gate:** CI had been red on `main` (3 consecutive runs) from 4 ruff findings in QA evidence files (`qa/results/ship-it/ship_it_demo_path_tc.py` I001; `qa/results/v2-phase1/reverify_driver.py` EXE001, PLW1510, F841). Fixed in place per ruff suggestions (sorted imports; driver made executable + `check=False`; removed unused local) rather than excluding `qa/results/**` from ruff config — evidence snapshots should still be lint-clean, and config exclusions churn lint scope for future batches.
+
+**Release actions:** lint-fix PR merged to `main` → CI green → annotated tag `v0.3.0` on the green `main` commit → tag pushed → GitHub release `v0.3.0` created from the finalized notes (published, not draft). Deployed service `quiz-engine` (127.0.0.1:8000) was NOT restarted for the release cut; it already serves the P2/P3 build.

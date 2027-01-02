@@ -5,9 +5,10 @@ history, plus P1 items and the P2 items that have landed (theme/comfort,
 shortcuts)."""
 from urllib.parse import urlencode
 
-from quiz_engine.web.app import DEFAULT_QUIZ_DIR
-from quiz_engine.web import create_app
 from fastapi.testclient import TestClient
+
+from quiz_engine.web import create_app
+from quiz_engine.web.app import DEFAULT_QUIZ_DIR
 
 OUT = "/home/mahhew/.hermes/profiles/quality-assurance/cache/scratch/ship_it_tc_results.json"
 results = []

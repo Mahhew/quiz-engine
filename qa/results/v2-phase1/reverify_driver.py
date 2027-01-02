@@ -181,7 +181,7 @@ print(json.dumps({{
 def _run_process(label: str, code: str) -> dict:
     proc = subprocess.run(
         [sys.executable, "-c", code],
-        cwd=REPO, capture_output=True, text=True,
+        check=False, cwd=REPO, capture_output=True, text=True,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"process {label} failed rc={proc.returncode}: {proc.stderr}")
@@ -235,7 +235,6 @@ def case_pr02() -> dict:
         encoding="utf-8",
     )
     ok = all(v is True for k, v in checks.items() if k != "fresh_total")
-    total = fresh_report["total"]
     return {
         "case": "PR-02",
         "description": "survives real process restart (two-process persist/resume)",
