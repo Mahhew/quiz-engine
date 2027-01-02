@@ -344,3 +344,21 @@ html[data-theme="dark"] .button.secondary {
 }
 html[data-theme="dark"] .nav-chip { background: var(--card); color: var(--accent); }
 html[data-theme="dark"] .nav-chip.current { background: var(--accent); color: #16161e; }
+
+/* --- UI-11 quiz-picker metadata cards --- */
+.quiz-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.35rem 1.25rem;
+  margin: 0.6rem 0 0.4rem;
+}
+.quiz-meta > div { margin: 0; }
+.quiz-meta dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.quiz-meta dd { margin: 0.1rem 0 0; font-weight: 600; }
+.quiz-meta dd .meta { font-weight: 400; }
