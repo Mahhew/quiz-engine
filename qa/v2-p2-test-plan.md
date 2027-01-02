@@ -110,4 +110,43 @@ Defects (if any) are dual-filed per `qa/README.md`: `qa/bugs/BUG-0xx-*.md` + Git
 
 ## 5. Execution log
 
-_(filled in during execution — see commit history of this branch)_
+**Environment.** QA worktree `/home/mahhew/projects/quiz-engine-qa-wt`, branch
+`qa/p2-verification` (base `origin/feat/ui-p2` @ `3521de8` — the exact content PR #6
+merges). Automated gate run with `/home/mahhew/projects/quiz-engine/.venv/bin`
+(pytest 9.2.0, Python 3.14, ruff). Functional/a11y live checks run against a
+QA-controlled instance on `127.0.0.1:8010` serving the worktree's `examples/`
+(`qa/p2-live-driver.sh`, `qa/p2-a11y-driver.sh`).
+
+**Build-under-test note (P2-30).** At verification time the deployed `:8000` service
+(systemd user `quiz-engine`, started 2027-01-01 23:32 CST) was still on the **pre-P2**
+build — PR #4/#6 unmerged, 0 P2 markers in served HTML. Functional live checks were
+therefore executed against the identical P2 code on `:8010`. Confirming P2 markers on
+`:8000` remains a **post-rollout** step once DevOps merges #4/#6 and restarts the
+service.
+
+| Case group | Result | Evidence |
+|------------|--------|----------|
+| P2-28 automated gate | **PASS** — `pytest -q` → **113 passed** (0.79s; 2 third-party deprecation warnings, not app defects); `ruff check .` → All checks passed | `qa/results/` (gate output) |
+| P2-01…07 UI-06 keyboard | **PASS** — keyboard.js vendored + wired (0 external CDN refs); help visible w/ `<kbd>`; number/Enter/arrow handlers + modifier & text-field guards present. Interactive key-press walk not possible in unattended session (browser tooling blocked) — verified via served HTML structure + `keyboard.js` source | `qa/results/p2-a11y/`, `qa/results/p2-live/01-home.html` |
+| P2-08…12 UI-07 practice | **PASS** — default `end` → no mid-quiz panel; `immediate` → "Question 1 — feedback" + ✓/✗ + score + explanation + Next/See-results; advance keeps response. **Gap → BUG-003** (active mode not visible in runner) | `qa/results/p2-live/04…05*.html` |
+| P2-13…17 UI-08 flag/navigator | **PASS** — navigator chips w/ `aria-label`+`aria-current`; flag toggle → `flags:["d1"]` in session JSON + `aria-pressed` flip; goto preserves responses (upsert); unknown id → 404; `state()/restore()` round-trip | `qa/results/p2-live/06-session-state.json`, `07-goto-d1.html` |
+| P2-18…23 UI-09 confidence | **PASS** — default off → no fieldset; opt-in → `fieldset`+`legend "How confident are you?"` + labeled low/med/high; optional (unrated row omits key); surfaced in review (`Confidence:`) + `results/*.json`; bogus value degrades (HTTP 200) | `qa/results/p2-live/09-results-record.json` |
+| P2-24…27 UI-10 theme | **PASS** — defaults `light\|md\|normal`; cookie round-trip `dark\|lg\|reduce` → matching `data-*` + selected options; invalid → defaults. **Gap → BUG-004** (no `prefers-*` OS-default support); **BUG-005** (UI-06 Esc/aria-keyshortcuts) | `qa/results/p2-live/` (steps 10–11) |
+| P2-29 backward compat | **PASS** — keyless quiz (sample_quiz.json) validates + runs all 8 types end-to-end live; quiz JSON never mutated (writes go to `sessions/`+`results/` only) | `qa/results/p2-a11y/q1…q8-*.html` |
+| Cross-cutting WCAG 2.1 AA | **PASS** — **64/64** structure/aria checks (labels, fieldset/legend, no color-only ✓/✗+word, aria-live, focus mgmt hook, skip link, landmarks, no CDN). Known open **BUG-002** (runner lacks page-level `<h1>`) still reproduces — not refiled | `qa/results/p2-a11y/` |
+
+**Verdict: PASS.** All P2 functional behaviors and the WCAG 2.1 AA structure/keyboard
+baseline verify against the P2 code. No blocker/major defects.
+
+**Defects filed (this run):** BUG-003 (minor, UI-07 mode visibility), BUG-004 (minor,
+UI-10 `prefers-*` defaults), BUG-005 (trivial, UI-06 Esc-dismiss + `aria-keyshortcuts`).
+Known open, unchanged: BUG-002 (minor, runner `<h1>`, issue #5).
+
+**Artifacts kept (demo record):** `examples/p2-demo-quiz.json` (committed; showcases
+`feedback_mode: immediate` + `confidence: true`). Scratch sessions/results are
+gitignored runtime data in the QA worktree only (never written to the main tree).
+
+**Sign-off recommendation:** **APPROVE (advisory)** the P2 UI batch for merge/rollout.
+BUG-003/004/005 are minor/trivial design-note polish, non-blocking (post-sign-off
+backlog). After DevOps merges #4/#6 and restarts `:8000`, run the P2-marker confirmation
+on the deployed service (`qa/p2-live-driver.sh` against `BASE=http://127.0.0.1:8000`).

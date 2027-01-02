@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-textsize="md" data-motion="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample Science Quiz — Quiz Engine</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/quiz.js" defer></script>
+  <script src="/static/keyboard.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <p class="brand"><a href="/">Quiz Engine</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/">Quizzes</a></li>
+        <li><a href="/history">History</a></li>
+      </ul>
+    </nav>
+    
+    <form class="prefs-form" method="post" action="/prefs" aria-label="Display preferences">
+      <span class="pref">
+        <label for="pref-theme">Theme</label>
+        <select id="pref-theme" name="theme">
+          <option value="light" selected>Light</option>
+          <option value="dark" >Dark</option>
+        </select>
+      </span>
+      <span class="pref">
+        <label for="pref-size">Text size</label>
+        <select id="pref-size" name="textsize">
+          <option value="sm" >Small</option>
+          <option value="md" selected>Medium</option>
+          <option value="lg" >Large</option>
+        </select>
+      </span>
+      <span class="pref">
+        <label for="pref-motion">Motion</label>
+        <select id="pref-motion" name="motion">
+          <option value="normal" selected>Normal</option>
+          <option value="reduce" >Reduced</option>
+        </select>
+      </span>
+      <button type="submit" class="secondary">Apply</button>
+    </form>
+    
+    <details class="shortcut-help">
+      <summary>⌨ Shortcuts (?)</summary>
+      <ul>
+        <li><kbd>1</kbd>–<kbd>9</kbd> select / toggle the nth option (focuses text fields)</li>
+        <li><kbd>Enter</kbd> submit the answer / continue</li>
+        <li><kbd>↑</kbd>/<kbd>↓</kbd> reorder items (ordering questions)</li>
+        <li><kbd>?</kbd> show / hide this help</li>
+      </ul>
+      <p class="meta">Shortcuts complement — never replace — built-in keyboard navigation.</p>
+    </details>
+  </header>
+  <main id="main">
+    
+
+
+
+
+
+
+<header id="runner-header" class="runner-header" hx-oob="true" aria-label="Quiz progress">
+  <p class="runner-title">Sample Science Quiz</p>
+  <p class="progress">Question 2 of 8</p>
+  <div class="progress-track" role="progressbar" aria-valuenow="2" aria-valuemin="0" aria-valuemax="8" aria-label="Question 2 of 8">
+    <div class="progress-fill" style="width: 25%"></div>
+  </div>
+</header>
+<div id="question-region" aria-live="polite">
+  
+<nav class="question-navigator" aria-label="Question navigator">
+  
+  <ol>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q1">
+        <button type="submit"
+                class="nav-chip answered"
+                aria-current="false"
+                aria-label="Question 1: answered">
+          1 ✓
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q2">
+        <button type="submit"
+                class="nav-chip current"
+                aria-current="true"
+                aria-label="Question 2: unanswered, current question">
+          2 ○
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q3">
+        <button type="submit"
+                class="nav-chip"
+                aria-current="false"
+                aria-label="Question 3: unanswered">
+          3 ○
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q4">
+        <button type="submit"
+                class="nav-chip"
+                aria-current="false"
+                aria-label="Question 4: unanswered">
+          4 ○
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q5">
+        <button type="submit"
+                class="nav-chip"
+                aria-current="false"
+                aria-label="Question 5: unanswered">
+          5 ○
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q6">
+        <button type="submit"
+                class="nav-chip"
+                aria-current="false"
+                aria-label="Question 6: unanswered">
+          6 ○
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q7">
+        <button type="submit"
+                class="nav-chip"
+                aria-current="false"
+                aria-label="Question 7: unanswered">
+          7 ○
+        </button>
+      </form>
+    </li>
+    
+    
+    <li>
+      <form method="post" action="/sessions/sess-20270102T012525_b064/goto"
+            hx-post="/sessions/sess-20270102T012525_b064/goto"
+            hx-target="#question-region" hx-swap="outerHTML">
+        <input type="hidden" name="question_id" value="q8">
+        <button type="submit"
+                class="nav-chip"
+                aria-current="false"
+                aria-label="Question 8: unanswered">
+          8 ○
+        </button>
+      </form>
+    </li>
+    
+  </ol>
+</nav>
+  
+  <form method="post" action="/sessions/sess-20270102T012525_b064/answer"
+        hx-post="/sessions/sess-20270102T012525_b064/answer"
+        hx-target="#question-region" hx-swap="outerHTML">
+    <fieldset class="question" data-focus-target>
+      <legend>Select ALL base SI units.</legend>
+      
+
+<p class="scoring-note">Select all that apply — partial credit: score = (correct hits − wrong picks) ÷ number of correct answers.</p>
+
+<ul class="options">
+  
+  <li>
+    <input type="checkbox" id="opt-q2-1" name="answer" value="metre">
+    <label for="opt-q2-1">metre</label>
+  </li>
+  
+  <li>
+    <input type="checkbox" id="opt-q2-2" name="answer" value="second">
+    <label for="opt-q2-2">second</label>
+  </li>
+  
+  <li>
+    <input type="checkbox" id="opt-q2-3" name="answer" value="newton">
+    <label for="opt-q2-3">newton</label>
+  </li>
+  
+  <li>
+    <input type="checkbox" id="opt-q2-4" name="answer" value="kilogram">
+    <label for="opt-q2-4">kilogram</label>
+  </li>
+  
+</ul>
+    </fieldset>
+    
+    
+    <p class="actions"><button type="submit">Submit answer</button></p>
+  </form>
+  
+  <form class="flag-form" method="post" action="/sessions/sess-20270102T012525_b064/flag"
+        hx-post="/sessions/sess-20270102T012525_b064/flag"
+        hx-target="#question-region" hx-swap="outerHTML">
+    <input type="hidden" name="question_id" value="q2">
+    <button type="submit" class="secondary" aria-pressed="false">⚑ Flag for review</button>
+  </form>
+  <form class="finish-form" method="post" action="/sessions/sess-20270102T012525_b064/finish"
+        hx-post="/sessions/sess-20270102T012525_b064/finish"
+        hx-target="#question-region" hx-swap="outerHTML">
+    <button type="submit" class="secondary">Finish now (unanswered questions score 0)</button>
+  </form>
+</div>
+
+  </main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "total": {
+    "earned": 2.0,
+    "possible": 4.0,
+    "percent": 50.0,
+    "passed": false
+  },
+  "questions": [
+    {
+      "id": "d1",
+      "confidence": "high"
+    },
+    {
+      "id": "d2",
+      "confidence": "ABSENT"
+    },
+    {
+      "id": "d3",
+      "confidence": "ABSENT"
+    }
+  ]
+}
