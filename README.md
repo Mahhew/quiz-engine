@@ -505,14 +505,15 @@ UI-06–10): keyboard shortcut layer (vendored `keyboard.js` — number keys
 select options, Enter submits/advances, arrows reorder; visible `?` help;
 complements, never replaces, native keyboard access); practice mode via
 additive `settings.feedback_mode` (`end` default preserves v1;
-`immediate` shows per-question grade + explanation before continuing);
+`immediate` re-displays the question with your answer vs expected,
+grade + explanation, before continuing);
 flag-for-review + question navigator (answered/unanswered/flagged chips,
 jump before submit — additive session-state keys only, quiz format
 untouched); optional confidence rating via `settings.confidence` (default
 off; low/med/high per question, surfaced in review); theme & comfort
 settings (dark mode, text size, reduced motion — cookie-backed client
-preference, server-rendered CSS variants, system fonts + inline SVG
-only).
+preference with an OS prefers-color-scheme first-visit default,
+server-rendered CSS variants, system fonts + inline SVG only).
 
 **P3 UI batch** ([`design/ui-backlog.md`](design/ui-backlog.md)
 UI-11–12): quiz-picker metadata cards on home (question count,

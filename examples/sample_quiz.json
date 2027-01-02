@@ -10,7 +10,9 @@
     "random_seed": null,
     "pass_threshold": 0.6,
     "timing": { "mode": "none" },
-    "on_missing_image": "warn"
+    "on_missing_image": "warn",
+    "feedback_mode": "immediate",
+    "confidence": true
   },
   "questions": [
     {

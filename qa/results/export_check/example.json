@@ -1,0 +1,178 @@
+{
+  "attempt_id": "2026-12-31T07-28-34_5bd4",
+  "quiz_id": "demo-science-mixed",
+  "started_at": "2026-12-31T07:28:34-06:00",
+  "finished_at": "2026-12-31T07:28:34-06:00",
+  "seed": 42,
+  "total": {
+    "earned": 14.0,
+    "possible": 14.0,
+    "percent": 100.0,
+    "passed": true
+  },
+  "by_category": {
+    "astronomy": {
+      "earned": 1.0,
+      "possible": 1.0,
+      "percent": 100.0
+    },
+    "physics": {
+      "earned": 5.0,
+      "possible": 5.0,
+      "percent": 100.0
+    },
+    "chemistry": {
+      "earned": 5.0,
+      "possible": 5.0,
+      "percent": 100.0
+    },
+    "biology": {
+      "earned": 3.0,
+      "possible": 3.0,
+      "percent": 100.0
+    }
+  },
+  "by_section": {
+    "Basics": {
+      "earned": 5.0,
+      "possible": 5.0,
+      "percent": 100.0
+    },
+    "Core": {
+      "earned": 6.0,
+      "possible": 6.0,
+      "percent": 100.0
+    },
+    "Advanced": {
+      "earned": 3.0,
+      "possible": 3.0,
+      "percent": 100.0
+    }
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_select",
+      "category": "astronomy",
+      "section": "Basics",
+      "difficulty": "easy",
+      "given": "Mars",
+      "expected": "Mars",
+      "earned": 1.0,
+      "possible": 1.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": ""
+    },
+    {
+      "id": "q2",
+      "type": "multi_select",
+      "category": "physics",
+      "section": "Basics",
+      "difficulty": "medium",
+      "given": "metre,second,kilogram",
+      "expected": "metre, second, kilogram",
+      "earned": 3.0,
+      "possible": 3.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": "3/3 correct, 0 wrong (partial credit)"
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "category": "physics",
+      "section": "Basics",
+      "difficulty": "easy",
+      "given": "true",
+      "expected": "true",
+      "earned": 1.0,
+      "possible": 1.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": ""
+    },
+    {
+      "id": "q4",
+      "type": "fill_in_the_blank",
+      "category": "chemistry",
+      "section": "Core",
+      "difficulty": "easy",
+      "given": [
+        "Water",
+        "dihydrogen monoxide"
+      ],
+      "expected": "Water / water | dihydrogen monoxide",
+      "earned": 2.0,
+      "possible": 2.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": ""
+    },
+    {
+      "id": "q5",
+      "type": "short_answer",
+      "category": "biology",
+      "section": "Core",
+      "difficulty": "easy",
+      "given": "carbon dioxide",
+      "expected": "carbon dioxide, CO2",
+      "earned": 1.0,
+      "possible": 1.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": ""
+    },
+    {
+      "id": "q6",
+      "type": "matching",
+      "category": "chemistry",
+      "section": "Core",
+      "difficulty": "medium",
+      "given": {
+        "Sodium": "Na",
+        "Iron": "Fe",
+        "Gold": "Au"
+      },
+      "expected": "Sodium → Na; Iron → Fe; Gold → Au",
+      "earned": 3.0,
+      "possible": 3.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": ""
+    },
+    {
+      "id": "q7",
+      "type": "ordering",
+      "category": "biology",
+      "section": "Advanced",
+      "difficulty": "medium",
+      "given": [
+        "cell",
+        "tissue",
+        "organ",
+        "organ system"
+      ],
+      "expected": "cell → tissue → organ → organ system",
+      "earned": 2.0,
+      "possible": 2.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": ""
+    },
+    {
+      "id": "q8",
+      "type": "numeric",
+      "category": "physics",
+      "section": "Advanced",
+      "difficulty": "easy",
+      "given": 100.2,
+      "expected": "100.0",
+      "earned": 1.0,
+      "possible": 1.0,
+      "time_seconds": 0.0,
+      "correct": true,
+      "feedback": ""
+    }
+  ]
+}
