@@ -8,6 +8,11 @@
   --border: #c9c9d9;
   --card: #ffffff;
   --bg: #f4f4f8;
+  /* Verdict colors (light theme): WCAG 2.1 AA on --card and --bg.
+     Color only reinforces the icon + word — never the sole signal. */
+  --verdict-correct: #15803d;
+  --verdict-partial: #b45309;
+  --verdict-incorrect: #b91c1c;
 }
 
 * { box-sizing: border-box; }
@@ -167,8 +172,13 @@ caption { text-align: left; color: var(--muted); margin-bottom: 0.4rem; }
 th, td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align: left; }
 th { background: var(--bg); }
 
-.verdict-correct { font-weight: 700; }
-.verdict-incorrect { font-weight: 700; }
+/* Right/wrong verdict coloring: color is a reinforcing cue only — the
+   icon + word (✓/◐/✗ with Correct/Partial credit/Incorrect) already
+   carry the meaning, so this is never color-only (WCAG 2.1 AA). The
+   theme-aware vars are defined on :root, dark, and the auto media query. */
+.verdict-correct { font-weight: 700; color: var(--verdict-correct); }
+.verdict-incorrect { font-weight: 700; color: var(--verdict-incorrect); }
+.verdict-partial { font-weight: 700; color: var(--verdict-partial); }
 
 .review-question {
   background: var(--card);
@@ -336,6 +346,10 @@ html[data-theme="dark"] {
   --border: #4a4a68;
   --card: #23233a;
   --bg: #16161e;
+  /* Verdict colors (dark theme): WCAG 2.1 AA on --card and --bg. */
+  --verdict-correct: #4ade80;
+  --verdict-partial: #fbbf24;
+  --verdict-incorrect: #f87171;
 }
 html[data-theme="dark"] input[type="text"],
 html[data-theme="dark"] input[type="number"],
@@ -366,6 +380,9 @@ html[data-theme="dark"] .nav-chip.current { background: var(--accent); color: #1
     --border: #4a4a68;
     --card: #23233a;
     --bg: #16161e;
+    --verdict-correct: #4ade80;
+    --verdict-partial: #fbbf24;
+    --verdict-incorrect: #f87171;
     color-scheme: dark;
   }
   html[data-theme="auto"] input[type="text"],

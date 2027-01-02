@@ -12,6 +12,7 @@
     </dl>
     <p class="feedback-verdict">
       {% if grade.correct %}<span class="verdict-correct">✓ Correct</span>
+      {% elif grade.normalized > 0 %}<span class="verdict-partial">◐ Partial credit</span>
       {% else %}<span class="verdict-incorrect">✗ Incorrect</span>{% endif %}
       — {{ (grade.normalized * question.possible_points) | round(1) }} of
       {{ question.possible_points }} points

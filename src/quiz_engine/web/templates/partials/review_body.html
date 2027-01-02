@@ -81,7 +81,7 @@
   {% set q = question_map.get(row.id) %}
   <div class="review-question">
     <p>
-      {% if row.correct %}<span class="verdict-correct">✓ Correct</span>{% else %}<span class="verdict-incorrect">✗ Incorrect</span>{% endif %}
+      {% if row.correct %}<span class="verdict-correct">✓ Correct</span>{% elif row.earned > 0 %}<span class="verdict-partial">◐ Partial credit</span>{% else %}<span class="verdict-incorrect">✗ Incorrect</span>{% endif %}
       — <strong>[{{ row.id }}]</strong> ({{ row.type }} · {{ row.earned }}/{{ row.possible }} pts)
     </p>
     {% if q %}<p>{{ q.prompt }}</p>{% endif %}

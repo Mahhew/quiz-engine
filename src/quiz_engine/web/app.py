@@ -703,7 +703,10 @@ PREFS_MOTIONS = ("auto", "normal", "reduce")
 
 def _parse_prefs(cookie_value: str) -> dict[str, str]:
     """Parse the prefs cookie ("theme|textsize|motion") into a validated
-    dict; unknown/missing parts fall back to defaults (UI-10)."""
+    dict; unknown/missing parts fall back to defaults (UI-10). Theme and
+    motion default to "auto" so a first-time visitor follows the OS
+    color-scheme / reduced-motion preference (matching CSS media queries);
+    text size defaults to medium."""
     parts = cookie_value.split("|") if cookie_value else []
     parts = (parts + ["", "", ""])[:3]
     theme, textsize, motion = parts
