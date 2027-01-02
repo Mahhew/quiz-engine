@@ -96,6 +96,9 @@ def test_ui07_immediate_feedback_panel(client, quiz_dir):
         f"/sessions/{session_id}/answer", data={"answer": "Beta"}
     )
     assert response.status_code == 200
+    assert "Pick one." in response.text  # the question is re-displayed
+    assert "Your answer:" in response.text
+    assert "Expected:" in response.text
     assert "✓ Correct" in response.text  # icon + word, never color-only
     assert "Beta is the second letter." in response.text  # explanation
     assert "Next question" in response.text

@@ -291,6 +291,10 @@ kbd {
 .feedback-panel { margin: 0.5rem 0; }
 .feedback-verdict { font-size: 1.05rem; }
 .feedback-note { color: var(--muted); margin: 0.35rem 0; }
+.feedback-question { font-weight: 600; margin: 0.5rem 0 0.25rem; }
+.feedback-answers { margin: 0.4rem 0 0.6rem; }
+.feedback-answers dt { font-weight: 700; float: left; clear: left; margin-right: 0.4rem; }
+.feedback-answers dd { margin: 0 0 0.25rem; }
 
 /* --- UI-09 confidence rating --- */
 fieldset.confidence {

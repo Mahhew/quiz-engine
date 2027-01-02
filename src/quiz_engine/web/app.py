@@ -271,6 +271,7 @@ def create_app(quiz_dir: str | Path = DEFAULT_QUIZ_DIR) -> FastAPI:
                 request, "partials/feedback_panel.html", {
                     **runner_context(request, session),
                     "question": question,  # the question just answered
+                    "given": given,        # submitted answer (re-display)
                     "grade": result,
                     "position": session._index,  # reviewed-question number
                 }

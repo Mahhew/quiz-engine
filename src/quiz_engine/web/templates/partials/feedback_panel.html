@@ -5,6 +5,11 @@
   {% include "partials/question_navigator.html" %}
   <div class="feedback-panel">
     <h2>Question {{ position }} — feedback</h2>
+    <p class="feedback-question">{{ question.prompt }}</p>
+    <dl class="feedback-answers">
+      <dt>Your answer:</dt> <dd>{{ given if given is not none else "(no answer)" }}</dd>
+      <dt>Expected:</dt> <dd>{{ question.expected_display() }}</dd>
+    </dl>
     <p class="feedback-verdict">
       {% if grade.correct %}<span class="verdict-correct">✓ Correct</span>
       {% else %}<span class="verdict-incorrect">✗ Incorrect</span>{% endif %}
