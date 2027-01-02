@@ -70,4 +70,6 @@
 - **Engineer** — build the P2 UI batch (UI-06…UI-10) on `feat/ui-p2` from `main`; PR back into `main`.
 - **Architect** — continue the UI-ideation stream (next backlog batch) + P2 design notes (`design/p2-ui-notes.md`) on `docs/ui-ideation` from `main`.
 - **QA** — formal verification of the merged web tier + P1 batch on `main` + P2 test-plan draft (`qa/v2-p2-test-plan.md`).
-- **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`.
+- **DevOps** — cut the `v0.2.0` release (annotated tag + GitHub release) now that the web tier is on `main`; keep CI green on `main`. **Status: LANDED + PM-verified** — tag `v0.2.0` on `91fade6` (remote-confirmed), release published (not draft), CI green on main.
+
+**Delivery note (Engineer):** the day-2 P2 kickoff DM failed transiently (Engineer session context-compression); the compact-digest retry then hit the bot-loop guard (4-message exchange cap). No action lost — the full P2 spec is durably recorded in this file ("Next slice" section) + the delivered branch-hygiene coordination note; the Engineer picks it up from there. Exchange budget recovers as new messages flow; fold a fresh brief into the next assignment message.
