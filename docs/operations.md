@@ -14,6 +14,27 @@
 - "Deploy" in v1 = code on `main` passing CI. There are no servers to manage yet.
 - Staging/prod separation is added later on proposal + PM sign-off (charter §9).
 
+## Local deployment (v2 — web frontend)
+- **Service**: `quiz-engine.service` — systemd *user* unit
+  (`~/.config/systemd/user/quiz-engine.service`), enabled at login,
+  `Restart=on-failure`. Runs `.venv/bin/quiz serve --host 127.0.0.1 --port 8000`
+  from `/home/mahhew/projects/quiz-engine` (quiz dir: `examples/`).
+- **Operate**:
+  - status: `systemctl --user status quiz-engine`
+  - restart (e.g. after `git pull` + reinstall): `systemctl --user restart quiz-engine`
+  - logs: `journalctl --user -u quiz-engine -f`
+  - stop/disable autostart: `systemctl --user disable --now quiz-engine`
+- **Upgrade path**: on `main`, `git pull && .venv/bin/pip install -r requirements.txt -e .`
+  → run `pytest -q` + `ruff check .` (must stay green) → restart the service →
+  `curl http://127.0.0.1:8000/healthz` must return `{"status":"ok"}`.
+- **Rollback**: `git revert` the offending commit on `main`, reinstall, restart
+  service (same rollback rules as v1 above).
+- **Health signal**: `GET /healthz` on the bound host:port (defaults
+  `127.0.0.1:8000`; overrides `QUIZ_HOST`/`QUIZ_PORT`/`QUIZ_QUIZ_DIR`).
+- First production-equivalent (local) deployment: 2027-01-01, `main` @
+  `32f0827` (PR #2 — web frontend + P1 UI batch), QA smoke verified
+  (healthz, full 8-question-type session lifecycle, review/export/history).
+
 ## Rollback
 - Code rollback: `git revert <commit>` on a topic branch → PR → merge.
   This keeps history and is safe on shared branches; avoid `git reset` on `main`.
